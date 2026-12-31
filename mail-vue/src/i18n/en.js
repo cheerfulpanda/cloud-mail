@@ -64,7 +64,7 @@ const en = {
     lightTheme: 'Light',
     darkTheme: 'Dark',
     customStyle: 'Custom style',
-    customStyleDesc: 'Accent color and corner radius apply instantly and are saved on this device',
+    customStyleDesc: 'Accent, font size and glow apply instantly and are saved on this device',
     accentColor: 'Accent color',
     customAccent: 'Custom color',
     cornerRadius: 'Corner radius',

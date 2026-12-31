@@ -64,7 +64,7 @@ const zh = {
     lightTheme: '浅色',
     darkTheme: '深色',
     customStyle: '自定义风格',
-    customStyleDesc: '主色调与圆角会实时应用并保存在当前设备',
+    customStyleDesc: '主色调、字号与光效实时生效，保存在当前设备',
     accentColor: '主色调',
     customAccent: '自定义颜色',
     cornerRadius: '界面圆角',
