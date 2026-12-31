@@ -5,6 +5,7 @@ import {useSettingStore} from "@/store/setting.js";
 import {cvtR2Url} from "@/utils/convert.js";
 
 import {useEmailStore} from '@/store/email.js'
+import {isChunkLoadError, reloadForNewVersion} from '@/utils/chunk-reload.js'
 
 const routes = [
     {
@@ -178,6 +179,12 @@ function loadBackground(next) {
     }
 
 }
+
+router.onError((error, to) => {
+    if (!isChunkLoadError(error)) return
+    NProgress.done()
+    reloadForNewVersion(to?.fullPath || window.location.href)
+})
 
 router.afterEach((to) => {
 

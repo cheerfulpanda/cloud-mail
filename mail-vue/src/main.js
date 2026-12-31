@@ -15,7 +15,13 @@ import i18n from "@/i18n/index.js";
 import {initDevice} from "@/composables/useDevice.js";
 import {applyCustomTheme, applyThemeMode} from "@/utils/theme.js";
 import {useUiStore} from "@/store/ui.js";
+import {reloadForNewVersion} from "@/utils/chunk-reload.js";
 initDevice()
+// 新版本部署后旧页面懒加载分包 404 时自动刷新一次，避免白屏
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault()
+  reloadForNewVersion()
+})
 const app = createApp(App).use(pinia)
 // 自定义风格在挂载前就生效，避免首屏闪烁。
 const uiStore = useUiStore()
