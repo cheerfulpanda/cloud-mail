@@ -188,10 +188,14 @@ function onAsideLeave() {
   hoverOpen.value = false
 }
 function toggleCollapse() {
-  if (collapsed.value) {
-    // 仅临时展开预览，不改变固定状态（要定住请点书钉）
+  if (showRail.value) {
+    // 图标栏状态下：临时展开预览，不改变固定状态（要定住请点书钉）
     hoverOpen.value = true
+  } else if (collapsed.value) {
+    // 悬停/临时展开中点击折叠键：收回图标栏
+    hoverOpen.value = false
   } else {
+    // 已固定常开：收起为图标栏
     uiStore.asideCollapsed = true
     hoverOpen.value = false
   }
