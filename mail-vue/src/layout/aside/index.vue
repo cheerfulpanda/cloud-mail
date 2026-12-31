@@ -306,7 +306,7 @@ async function folderCommand(item, command) {
   }
 }
 
-const logoUrl = `${import.meta.env.BASE_URL}logo.svg`
+const logoUrl = `${import.meta.env.BASE_URL}logo.png`
 const titleUsesDisplayFont = computed(() => !/\p{Script=Han}/u.test(settingStore.settings.title || ''))
 
 function openCompose() {
@@ -652,9 +652,10 @@ function openCompose() {
 
 .title {
   .logo {
-    width: 34px;
-    height: 34px;
-    border-radius: var(--ui-radius);
+    width: 38px;
+    height: 38px;
+    border-radius: 0;
+    object-fit: contain;
     filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
   }
   > div {

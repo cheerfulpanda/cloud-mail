@@ -218,7 +218,7 @@ import {reloadTurnstileScript} from "@/utils/turnstile-script.js";
 import loading from "@/components/loading/index.vue";
 
 const {t, locale} = useI18n();
-const logoUrl = `${import.meta.env.BASE_URL}logo.svg`
+const logoUrl = `${import.meta.env.BASE_URL}logo.png`
 const showAgreement = ref(false)
 const agreementTarget = ref('login')
 const agreedLogin = ref(false)
@@ -1112,11 +1112,12 @@ function submitRegister() {
   margin-bottom: 6px;
 
   .brand-logo {
-    width: 42px;
-    height: 42px;
+    width: 50px;
+    height: 40px;
     flex-shrink: 0;
-    border-radius: var(--ui-radius);
-    box-shadow: 0 10px 22px var(--ui-glow-2);
+    border-radius: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 12px var(--ui-glow-2));
   }
 
   .form-title {
