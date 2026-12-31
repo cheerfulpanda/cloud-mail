@@ -11,6 +11,7 @@ import verifyRecordService from './verify-record-service';
 import userContext from '../security/user-context';
 import domainUtils from '../utils/domain-uitls';
 import userService from './user-service';
+import verifyUtils from '../utils/verify-utils';
 import { dbInit } from '../init/init';
 
 const settingService = {
@@ -91,6 +92,8 @@ const settingService = {
 		setting.projectLink = projectLink;
 		setting.loginVerify ??= settingConst.loginVerify.CLOSE;
 		setting.loginVerifyCount ??= 1;
+		setting.regEmailVerify ??= settingConst.regEmailVerify.CLOSE;
+		setting.regEmailFrom ??= '';
 
 		setting.emailPrefixFilter = setting.emailPrefixFilter.split(",").filter(Boolean);
 		setting.autoRefresh = Number(setting.autoRefresh) === 1 ? 1 : 2; // 1 关闭，2 开启
@@ -176,6 +179,19 @@ const settingService = {
 			params.loginVerifyCount = 1;
 		}
 
+		if (params.regEmailFrom !== undefined) {
+			params.regEmailFrom = String(params.regEmailFrom || '').trim();
+			if (params.regEmailFrom && !verifyUtils.isEmail(params.regEmailFrom)) {
+				throw new BizError(t('notEmail'));
+			}
+		}
+
+		if (params.regEmailVerify !== undefined) {
+			params.regEmailVerify = Number(params.regEmailVerify) === settingConst.regEmailVerify.OPEN
+				? settingConst.regEmailVerify.OPEN
+				: settingConst.regEmailVerify.CLOSE;
+		}
+
 		await orm(c).update(setting).set({ ...params }).returning().get();
 		await this.refresh(c);
 	},
@@ -247,6 +263,7 @@ const settingService = {
 			trashCleanDays: settingRow.trashCleanDays,
 			addEmailVerify: settingRow.addEmailVerify,
 			registerVerify: settingRow.registerVerify,
+			regEmailVerify: settingRow.regEmailVerify,
 			loginVerify: settingRow.loginVerify,
 			send: settingRow.send,
 			r2Domain: settingRow.r2Domain,

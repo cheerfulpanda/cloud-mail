@@ -92,6 +92,18 @@
                     type="text" autocomplete="off" @keyup.enter="submitRegister"/>
           <el-input v-if="settingStore.settings.regKey === 2" v-model="registerForm.code"
                     :placeholder="$t('regKeyOptional')" type="text" autocomplete="off" @keyup.enter="submitRegister"/>
+          <template v-if="settingStore.settings.regEmailVerify === 0">
+            <el-input v-model="registerForm.verifyEmail" :placeholder="$t('verifyEmailPlaceholder')"
+                      type="email" autocomplete="email" @keyup.enter="submitRegister"/>
+            <div class="verify-code-row">
+              <el-input v-model="registerForm.emailCode" :placeholder="$t('verifyCodePlaceholder')"
+                        type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" @keyup.enter="submitRegister"/>
+              <el-button class="send-code-btn" :loading="sendCodeLoading" :disabled="countdown > 0"
+                         @click="sendEmailCode">
+                {{ countdown > 0 ? $t('resendCodeCountdown', { s: countdown }) : $t('sendVerifyCode') }}
+              </el-button>
+            </div>
+          </template>
           <div id="register-turnstile">
             <div v-if="show === 'register' && verifyShow" class="auth-turnstile">
               <div ref="registerTurnstileContainer" :key="turnstileContainerKey"></div>
@@ -160,7 +172,7 @@ import router from "@/router";
 import {useRoute} from "vue-router";
 import {computed, nextTick, onBeforeUnmount, reactive, ref, watch} from "vue";
 import {login} from "@/request/login.js";
-import {register} from "@/request/login.js";
+import {register, sendRegisterEmailCode} from "@/request/login.js";
 import {websiteConfig} from "@/request/setting.js";
 import {isEmail} from "@/utils/verify-utils.js";
 import {useSettingStore} from "@/store/setting.js";
@@ -218,8 +230,69 @@ const registerForm = reactive({
   email: '',
   password: '',
   confirmPassword: '',
-  code: null
+  code: null,
+  verifyEmail: '',
+  emailCode: ''
 })
+const sendCodeLoading = ref(false)
+const countdown = ref(0)
+let countdownTimer = null
+
+function clearCountdown() {
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+    countdownTimer = null
+  }
+  countdown.value = 0
+}
+
+function startCountdown(seconds) {
+  clearCountdown()
+  countdown.value = seconds
+  countdownTimer = setInterval(() => {
+    countdown.value -= 1
+    if (countdown.value <= 0) clearCountdown()
+  }, 1000)
+}
+
+function sendEmailCode() {
+  if (sendCodeLoading.value || countdown.value > 0) return
+  if (settingStore.settings.regEmailVerify !== 0) return
+
+  const email = (registerForm.verifyEmail || '').trim()
+
+  if (!email) {
+    ElMessage({
+      message: t('verifyEmailEmptyMsg'),
+      type: 'error',
+      plain: true,
+    })
+    return
+  }
+
+  if (!isEmail(email)) {
+    ElMessage({
+      message: t('notEmailMsg'),
+      type: 'error',
+      plain: true,
+    })
+    return
+  }
+
+  sendCodeLoading.value = true
+  sendRegisterEmailCode(email).then(() => {
+    ElMessage({
+      message: t('codeSentMsg'),
+      type: 'success',
+      plain: true,
+    })
+    startCountdown(60)
+  }).finally(() => {
+    sendCodeLoading.value = false
+  })
+}
+
+onBeforeUnmount(clearCountdown)
 const domainList = settingStore.domainList;
 const registerLoading = ref(false)
 suffix.value = domainList[0]
@@ -594,6 +667,37 @@ function submitRegister() {
 
   }
 
+  if (settingStore.settings.regEmailVerify === 0) {
+    const verifyEmail = (registerForm.verifyEmail || '').trim()
+
+    if (!verifyEmail) {
+      ElMessage({
+        message: t('verifyEmailEmptyMsg'),
+        type: 'error',
+        plain: true,
+      })
+      return
+    }
+
+    if (!isEmail(verifyEmail)) {
+      ElMessage({
+        message: t('notEmailMsg'),
+        type: 'error',
+        plain: true,
+      })
+      return
+    }
+
+    if (!registerForm.emailCode || !String(registerForm.emailCode).trim()) {
+      ElMessage({
+        message: t('verifyCodeEmptyMsg'),
+        type: 'error',
+        plain: true,
+      })
+      return
+    }
+  }
+
   const {registerVerify, regVerifyOpen} = settingStore.settings
   if (needsTurnstile(registerVerify, regVerifyOpen)) return
 
@@ -603,7 +707,9 @@ function submitRegister() {
     email,
     password: registerForm.password,
     token: verifyToken,
-    code: registerForm.code
+    code: registerForm.code,
+    verifyEmail: (registerForm.verifyEmail || '').trim(),
+    emailCode: (registerForm.emailCode || '').trim()
   }
 
   register(form).then(({regVerifyOpen}) => {
@@ -612,6 +718,9 @@ function submitRegister() {
     registerForm.password = ''
     registerForm.confirmPassword = ''
     registerForm.code = ''
+    registerForm.verifyEmail = ''
+    registerForm.emailCode = ''
+    clearCountdown()
     registerLoading.value = false
     settingStore.settings.regVerifyOpen = regVerifyOpen
     ElMessage({
@@ -728,6 +837,23 @@ function submitRegister() {
 
     :deep(.el-input__inner) {
       height: 36px;
+    }
+  }
+
+  .verify-code-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+
+    .el-input {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    .send-code-btn {
+      height: 38px;
+      flex-shrink: 0;
+      margin-left: 0;
     }
   }
 }

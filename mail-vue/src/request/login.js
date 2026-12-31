@@ -11,3 +11,7 @@ export function logout() {
 export function register(form) {
     return http.post('/register', form)
 }
+
+export function sendRegisterEmailCode(email) {
+    return http.post('/register/sendCode', { email })
+}

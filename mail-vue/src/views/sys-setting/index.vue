@@ -371,6 +371,47 @@
             </div>
           </div>
 
+          <!-- Register Email Verification Card -->
+          <div class="settings-card">
+            <div class="card-title">{{ $t('regEmailVerifyTitle') }}</div>
+            <div class="card-content">
+              <div class="setting-item">
+                <div>
+                  <span>{{ $t('regEmailVerify') }}</span>
+                  <el-tooltip effect="dark" :content="$t('regEmailVerifyDesc')">
+                    <Icon class="warning" icon="fe:warning" width="18" height="18"/>
+                  </el-tooltip>
+                </div>
+                <div>
+                  <el-switch @change="change" :before-change="beforeChange" :active-value="0" :inactive-value="1"
+                             v-model="setting.regEmailVerify"/>
+                </div>
+              </div>
+              <div class="setting-item">
+                <div>
+                  <span>{{ $t('regEmailFrom') }}</span>
+                  <el-tooltip effect="dark" :content="$t('regEmailFromDesc')">
+                    <Icon class="warning" icon="fe:warning" width="18" height="18"/>
+                  </el-tooltip>
+                </div>
+                <div>
+                  <el-select
+                      :model-value="setting.regEmailFrom"
+                      @change="changeField('regEmailFrom', $event)"
+                      :placeholder="$t('regEmailFromPlaceholder')"
+                      filterable
+                      allow-create
+                      default-first-option
+                      size="small"
+                      style="width: 200px"
+                  >
+                    <el-option v-for="item in regEmailFromOptions" :key="item" :label="item" :value="item"/>
+                  </el-select>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="settings-card">
             <div class="card-title">{{ $t('noticeTitle') }}</div>
             <div class="card-content">
@@ -1088,6 +1129,17 @@ const tgMsgFromOption = [{label: t('show'), value: 'show'}, {label: t('hide'), v
 const tgMsgToOption = [{label: t('show'), value: 'show'}, {label: t('hide'), value: 'hide'}]
 const tgMsgTextOption = [{label: t('show'), value: 'show'}, {label: t('hide'), value: 'hide'}]
 const tgMsgLabelWidth = computed(() => locale.value === 'en' ? '120px' : '100px');
+
+const regEmailFromOptions = computed(() => {
+  const domains = Array.isArray(setting.value.domainList) ? setting.value.domainList : []
+  const list = []
+  domains.forEach(item => {
+    const domain = String(item).replace(/^@/, '')
+    if (!domain) return
+    list.push(`no-reply@${domain}`, `noreply@${domain}`)
+  })
+  return list
+});
 
 getSettings()
 getUpdate()

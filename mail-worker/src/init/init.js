@@ -16,6 +16,19 @@ const dbInit = {
 		await this.v3_5DB(c);
 		await this.v3_6DB(c);
 		await this.v3_7DB(c);
+		await this.v3_7_1DB(c);
+	},
+
+	// 注册邮箱验证码：开关与发件邮箱配置。
+	async v3_7_1DB(c) {
+		try {
+			await c.env.db.batch([
+				c.env.db.prepare(`ALTER TABLE setting ADD COLUMN reg_email_verify INTEGER NOT NULL DEFAULT 1`),
+				c.env.db.prepare(`ALTER TABLE setting ADD COLUMN reg_email_from TEXT NOT NULL DEFAULT ''`)
+			]);
+		} catch (error) {
+			this.handleMigrationError(error);
+		}
 	},
 
 	// 3.7 记录邮件移入回收站的时间，并初始化文件夹、回收站清理和文件夹权限。

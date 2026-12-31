@@ -22,6 +22,7 @@ import dayjs from 'dayjs';
 import { toUtc } from '../utils/date-uitil';
 import { t } from '../i18n/i18n.js';
 import verifyRecordService from './verify-record-service';
+import regEmailVerifyService from './reg-email-verify-service';
 
 const loginService = {
 
@@ -44,9 +45,9 @@ const loginService = {
 
 	async register(c, params, oauthRow = null) {
 
-		const { email, password, token, code } = params;
+		const { email, password, token, code, verifyEmail, emailCode } = params;
 
-		let { regKey, register, registerVerify, regVerifyCount, minEmailPrefix, emailPrefixFilter } = await settingService.query(c)
+		let { regKey, register, registerVerify, regEmailVerify, regVerifyCount, minEmailPrefix, emailPrefixFilter } = await settingService.query(c)
 
 		if (oauthRow) {
 			registerVerify = settingConst.registerVerify.CLOSE;
@@ -146,6 +147,13 @@ const loginService = {
 			}
 		}
 
+		// 注册邮箱验证码校验（OAuth 绑定注册跳过）
+		let regEmailCodeTarget = null;
+
+		if (!oauthRow && regEmailVerify === settingConst.regEmailVerify.OPEN) {
+			regEmailCodeTarget = await regEmailVerifyService.checkCode(c, verifyEmail, emailCode);
+		}
+
 		const { salt, hash } = await saltHashUtils.hashPassword(password);
 
 		let consumedCode = null
@@ -173,6 +181,15 @@ const loginService = {
 				await regKeyService.restoreCount(c, consumedCode)
 			}
 			throw error
+		}
+
+		// 注册成功后消耗邮箱验证码，防止同一验证码被重复使用
+		if (regEmailCodeTarget) {
+			try {
+				await regEmailVerifyService.consumeCode(c, regEmailCodeTarget);
+			} catch (error) {
+				console.error({ operation: 'regEmailVerify.consumeCode', message: error?.message });
+			}
 		}
 
 		if (oauthRow) return { userId };
