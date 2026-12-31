@@ -3,7 +3,7 @@
     <div class="oauth-loading" :class="oauthLoading ? 'loading-show' : 'loading-hide'">
       <loading/>
     </div>
-    <div class="mail-bg" v-if="!settingStore.settings.background" aria-hidden="true"></div>
+    <div class="mail-bg" v-if="!settingStore.settings.background" aria-hidden="true"><span class="mail-bg-orb"></span></div>
     <video v-else-if="isVideoBackground" class="login-bg-video" :src="backgroundUrl" autoplay muted loop playsinline preload="auto"></video>
     <div v-else class="login-bg-image" :style="background"></div>
     <div class="form-wrapper">
@@ -1266,16 +1266,17 @@ function submitRegister() {
 }
 </style>
 
+
 <style lang="scss" scoped>
-/* ===== 默认登录背景：纸面渐变 + 斜向柔光带 + 细微噪点（左侧登录区保持安静，光影从右侧展开） ===== */
+/* ===== 默认登录背景：纸面渐变 + 蓝色氛围光晕 + 斜向扫光带 + 细微噪点（左侧登录区保持安静） ===== */
 #login-box {
-  --mail-bg-seconds: 12s;
-  --mail-bg-strength: 0.45;
-  --mail-bg-paper: #f8f9fa;
-  --mail-bg-edge: #d8e5f0;
+  --mail-bg-seconds: 9s;
+  --mail-bg-strength: 0.9;
+  --mail-bg-paper: #f2f6fb;
+  --mail-bg-edge: #c3daf0;
+  --mail-bg-tint: #8fbde8;
   background: var(--mail-bg-paper);
 }
-
 
 .mail-bg {
   position: fixed;
@@ -1284,30 +1285,54 @@ function submitRegister() {
   pointer-events: none;
   overflow: hidden;
   background:
+    radial-gradient(110% 85% at 94% 6%, color-mix(in srgb, var(--mail-bg-tint) 58%, transparent), transparent 62%),
+    radial-gradient(85% 70% at 68% 100%, color-mix(in srgb, var(--mail-bg-tint) 34%, transparent), transparent 66%),
     linear-gradient(
-      104deg,
+      112deg,
       var(--mail-bg-paper) 0%,
-      var(--mail-bg-paper) 30%,
-      var(--mail-bg-edge) 95%,
+      var(--mail-bg-paper) 26%,
+      var(--mail-bg-edge) 84%,
       var(--mail-bg-edge) 100%
     );
 }
 
-/* 斜向柔光带：x + 0.33 * (y - 0.5) 约 -18.26° */
+/* 缓慢漂浮的柔光球 */
+.mail-bg-orb {
+  position: absolute;
+  top: 4vmax;
+  right: -6vmax;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 38% 38%,
+    rgba(255, 255, 255, calc(var(--mail-bg-strength) * 0.62)),
+    color-mix(in srgb, var(--mail-bg-tint) 36%, transparent) 48%,
+    transparent 70%
+  );
+  filter: blur(8px);
+  animation: mail-orb-float 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* 斜向扫光带：两侧带一点蓝色调，中间高光 */
 .mail-bg::before {
   content: "";
   position: absolute;
-  inset: -20%;
+  inset: -25%;
   background: linear-gradient(
-    108.26deg,
-    transparent 34%,
-    rgba(255, 255, 255, calc(var(--mail-bg-strength) * 0.55)) 50%,
-    transparent 66%
+    108deg,
+    transparent 30%,
+    color-mix(in srgb, var(--mail-bg-tint) 42%, transparent) 43%,
+    rgba(255, 255, 255, calc(var(--mail-bg-strength) * 0.9)) 50%,
+    color-mix(in srgb, var(--mail-bg-tint) 42%, transparent) 57%,
+    transparent 70%
   );
   transform: translateX(18%);
   animation: mail-light-sweep var(--mail-bg-seconds) ease-in-out infinite;
-  -webkit-mask-image: linear-gradient(90deg, transparent 28%, black 75%);
-  mask-image: linear-gradient(90deg, transparent 28%, black 75%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 22%, rgba(0, 0, 0, 0.45) 36%, black 72%);
+  mask-image: linear-gradient(90deg, transparent 22%, rgba(0, 0, 0, 0.45) 36%, black 72%);
+  will-change: transform;
 }
 
 /* 极轻微固定噪点，避免大面积渐变出现色带 */
@@ -1315,17 +1340,23 @@ function submitRegister() {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.025;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @keyframes mail-light-sweep {
-  0%, 100% { transform: translateX(26%); }
-  50% { transform: translateX(8%); }
+  0%, 100% { transform: translateX(30%); }
+  50% { transform: translateX(2%); }
+}
+
+@keyframes mail-orb-float {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-8vmax, 6vmax, 0) scale(1.12); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mail-bg::before {
+  .mail-bg::before,
+  .mail-bg-orb {
     animation: none;
   }
 }
@@ -1334,8 +1365,9 @@ function submitRegister() {
 <style lang="scss">
 /* 深色主题下的默认登录背景变量（#login-box 自带同名浅色变量，需要在其上覆盖） */
 html.dark #login-box {
-  --mail-bg-strength: 0.16;
-  --mail-bg-paper: #0f1218;
-  --mail-bg-edge: #1a2735;
+  --mail-bg-strength: 0.5;
+  --mail-bg-paper: #0b0f16;
+  --mail-bg-edge: #15283d;
+  --mail-bg-tint: #2e6da3;
 }
 </style>
