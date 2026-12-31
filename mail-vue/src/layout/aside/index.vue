@@ -770,17 +770,16 @@ function openCompose() {
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 0;
   border-radius: var(--ui-radius);
-  background: rgba(255, 255, 255, 0.04);
+  background: transparent;
   color: rgba(255, 255, 255, 0.7);
   cursor: pointer;
   transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 
   &:hover {
     color: #fff;
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
   }
 
   &:active {
@@ -798,19 +797,31 @@ function openCompose() {
     transition: transform 0.2s ease;
   }
 
+  position: relative;
+
   &.is-pinned {
-    color: #ffffff;
-    background: color-mix(in srgb, var(--el-color-primary) 42%, transparent);
-    border-color: color-mix(in srgb, var(--el-color-primary) 58%, transparent);
-    box-shadow: 0 6px 16px var(--ui-glow-2);
+    color: color-mix(in srgb, var(--el-color-primary) 42%, #ffffff);
 
     .iconify {
       transform: rotate(-32deg);
     }
 
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      border-radius: 50%;
+      background: var(--el-color-primary-light-3);
+      box-shadow: 0 0 6px var(--ui-glow-3);
+    }
+
     &:hover {
-      background: color-mix(in srgb, var(--el-color-primary) 52%, transparent);
-      border-color: color-mix(in srgb, var(--el-color-primary) 68%, transparent);
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
     }
   }
 }

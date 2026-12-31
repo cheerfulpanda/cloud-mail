@@ -109,7 +109,14 @@
               <div class="setting-item personalized">
                 <div><span>{{ $t('loginBackground') }}</span></div>
                 <div>
+                  <video
+                      v-if="isVideoBackground(setting.background)"
+                      class="background background-video"
+                      :src="cvtR2Url(setting.background)"
+                      autoplay muted loop playsinline
+                  ></video>
                   <el-image
+                      v-else
                       class="background"
                       :src="cvtR2Url(setting.background)"
                       :preview-src-list="[cvtR2Url(setting.background)]"
@@ -560,8 +567,14 @@
         </template>
         <el-input :placeholder="$t('backgroundUrlDesc')" v-model="backgroundUrl" v-if="!localUpShow"
                   class="background-url" @keyup.enter="saveBackground"/>
+        <video
+            v-if="localUpShow && backgroundIsVideo"
+            class="cropper cropper-video"
+            :src="backgroundImage"
+            autoplay muted loop playsinline controls
+        ></video>
         <el-image
-            v-if="localUpShow"
+            v-else-if="localUpShow"
             :preview-src-list="[backgroundImage]"
             show-progress
             class="cropper"
@@ -961,6 +974,7 @@ const firstLoading = ref(true)
 const settingReady = ref(false)
 const backgroundImage = ref('')
 const localUpShow = ref(false)
+const backgroundIsVideo = ref(false)
 const accountStore = useAccountStore();
 const userStore = useUserStore();
 const editTitleShow = ref(false)
@@ -1218,6 +1232,7 @@ const compareByLengthAndUpperCase = (a, b, key) => {
 function closedSetBackground() {
   backgroundImage.value = ''
   localUpShow.value = false
+  backgroundIsVideo.value = false
   backgroundUrl.value = setting.value.background?.startsWith('http') ? setting.value.background : ''
 }
 
@@ -1591,6 +1606,14 @@ async function saveBackground() {
   let image = ''
 
   if (localUpShow.value) {
+    if (backgroundFile.size > 25 * 1024 * 1024) {
+      ElMessage({
+        message: t('backgroundTooLargeMsg'),
+        type: "error",
+        plain: true
+      })
+      return
+    }
     image = await fileToBase64(backgroundFile, true);
   } else {
     if (backgroundUrl.value && !backgroundUrl.value.startsWith('http')) {
@@ -1621,6 +1644,10 @@ async function saveBackground() {
 
 }
 
+function isVideoBackground(path) {
+  return /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(String(path || ''))
+}
+
 function openSetBackground() {
   showSetBackground.value = true
 }
@@ -1628,11 +1655,13 @@ function openSetBackground() {
 function openCut() {
   const doc = document.createElement('input')
   doc.setAttribute('type', 'file')
-  doc.setAttribute('accept', 'image/*')
+  doc.setAttribute('accept', 'image/*,video/mp4,video/webm,video/quicktime,video/ogg')
   doc.click()
   doc.onchange = async (e) => {
     backgroundFile = e.target.files[0]
-    backgroundImage.value = URL.createObjectURL(e.target.files[0])
+    if (!backgroundFile) return
+    backgroundIsVideo.value = String(backgroundFile.type || '').startsWith('video/') || /\.(mp4|webm|mov|m4v|ogv)$/i.test(backgroundFile.name || '')
+    backgroundImage.value = URL.createObjectURL(backgroundFile)
     localUpShow.value = true
   }
 }
@@ -2237,5 +2266,18 @@ form .el-button {
 
 <style>
 .el-popper.is-dark {
+}
+</style>
+
+<style lang="scss" scoped>
+.background-video {
+  object-fit: cover;
+  display: block;
+}
+
+.cropper-video {
+  object-fit: cover;
+  display: block;
+  background: #000;
 }
 </style>

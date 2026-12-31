@@ -10,7 +10,8 @@
       <div class="x4 cloud"></div>
       <div class="x5 cloud"></div>
     </div>
-    <div v-else :style="background"></div>
+    <video v-else-if="isVideoBackground" class="login-bg-video" :src="backgroundUrl" autoplay muted loop playsinline preload="auto"></video>
+    <div v-else class="login-bg-image" :style="background"></div>
     <div class="form-wrapper">
       <div class="container">
         <div class="brand-row">
@@ -52,6 +53,11 @@
               <div ref="loginTurnstileContainer" :key="turnstileContainerKey"></div>
               <span class="turnstile-error" v-if="botJsError">{{ $t('verifyModuleFailed', {action: $t('loginBtn')}) }}</span>
             </div>
+          </div>
+          <div class="agreement-check">
+            <el-checkbox v-model="agreedLogin">
+              <span class="agreement-text">{{ $t('agreePrefix') }}<a class="agreement-link" href="javascript:;" @click.stop.prevent="openAgreement('login')">{{ $t('userAgreement') }}</a></span>
+            </el-checkbox>
           </div>
           <el-button class="btn" type="primary" @click="submit" :loading="loginLoading"
           >{{ $t('loginBtn') }}
@@ -113,6 +119,11 @@
               <span class="turnstile-error" v-if="botJsError">{{ $t('verifyModuleFailed', {action: $t('regBtn')}) }}</span>
             </div>
           </div>
+          <div class="agreement-check">
+            <el-checkbox v-model="agreedRegister">
+              <span class="agreement-text">{{ $t('agreePrefix') }}<a class="agreement-link" href="javascript:;" @click.stop.prevent="openAgreement('register')">{{ $t('userAgreement') }}</a></span>
+            </el-checkbox>
+          </div>
           <el-button class="btn" style="margin: 0" type="primary" @click="submitRegister" :loading="registerLoading"
           >{{ $t('regBtn') }}
           </el-button>
@@ -164,6 +175,26 @@
         </el-button>
       </div>
     </el-dialog>
+    <el-dialog v-model="showAgreement" class="agreement-dialog" width="min(680px, 92vw)" top="7vh" append-to-body>
+      <template #header>
+        <div class="agreement-head">
+          <span class="agreement-title">{{ agreement.title }}</span>
+          <span class="agreement-meta">{{ agreementVersionText }}</span>
+        </div>
+      </template>
+      <div class="agreement-body">
+        <div v-for="(sec, i) in agreement.sections" :key="i" class="agreement-section">
+          <div class="agreement-heading">{{ sec.heading }}</div>
+          <p v-for="(para, j) in sec.paragraphs" :key="j" class="agreement-para">{{ para }}</p>
+        </div>
+      </div>
+      <template #footer>
+        <div class="agreement-footer">
+          <el-button @click="showAgreement = false">{{ $t('cancel') }}</el-button>
+          <el-button type="primary" @click="agreeFromDialog">{{ $t('agreeAndClose') }}</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -173,6 +204,7 @@ import {useRoute} from "vue-router";
 import {computed, nextTick, onBeforeUnmount, reactive, ref, watch} from "vue";
 import {login} from "@/request/login.js";
 import {register, sendRegisterEmailCode} from "@/request/login.js";
+import {USER_AGREEMENT} from "@/constants/agreement.js";
 import {websiteConfig} from "@/request/setting.js";
 import {isEmail} from "@/utils/verify-utils.js";
 import {useSettingStore} from "@/store/setting.js";
@@ -185,8 +217,35 @@ import {oauthBindUser, oauthLinuxDoLogin, oauthGithubLogin, oauthGoogleLogin} fr
 import {reloadTurnstileScript} from "@/utils/turnstile-script.js";
 import loading from "@/components/loading/index.vue";
 
-const {t} = useI18n();
+const {t, locale} = useI18n();
 const logoUrl = `${import.meta.env.BASE_URL}logo.svg`
+const showAgreement = ref(false)
+const agreementTarget = ref('login')
+const agreedLogin = ref(false)
+const agreedRegister = ref(false)
+const agreement = computed(() => USER_AGREEMENT[locale.value === 'zh' ? 'zh' : 'en'])
+const agreementVersionText = computed(() => locale.value === 'zh'
+    ? `版本 ${USER_AGREEMENT.version} · 更新日期：${USER_AGREEMENT.updatedAt.zh}`
+    : `Version ${USER_AGREEMENT.version} · Updated: ${USER_AGREEMENT.updatedAt.en}`)
+
+function openAgreement(target) {
+  agreementTarget.value = target
+  showAgreement.value = true
+}
+
+function agreeFromDialog() {
+  if (agreementTarget.value === 'login') agreedLogin.value = true
+  else agreedRegister.value = true
+  showAgreement.value = false
+}
+
+function ensureAgreed(target) {
+  const ok = target === 'login' ? agreedLogin.value : agreedRegister.value
+  if (!ok) {
+    ElMessage({message: t('agreeRequiredMsg'), type: 'error', plain: true})
+  }
+  return ok
+}
 const uiStore = useUiStore();
 const settingStore = useSettingStore();
 const route = useRoute();
@@ -387,6 +446,10 @@ const loginOpacity = computed(() => {
 
 const hideLoginDomain = computed(() => settingStore.settings.loginDomain === 1)
 
+const backgroundUrl = computed(() => settingStore.settings.background ? cvtR2Url(settingStore.settings.background) : '')
+
+const isVideoBackground = computed(() => /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(backgroundUrl.value))
+
 const background = computed(() => {
 
   return settingStore.settings.background ? {
@@ -410,6 +473,7 @@ const getEmailName = (email) => {
 }
 
 function oauthLogin(provider) {
+  if (!ensureAgreed(show.value === 'login' ? 'login' : 'register')) return
   const clientId = settingStore.settings[provider + 'ClientId']
   const redirectUri = encodeURIComponent(window.location.origin + '/login')
   sessionStorage.setItem('oauthProvider', provider)
@@ -525,6 +589,8 @@ const submit = () => {
 
   if (loginLoading.value) return
 
+  if (!ensureAgreed('login')) return
+
   if (!form.email) {
     ElMessage({
       message: t('emptyEmailMsg'),
@@ -594,6 +660,8 @@ function refreshWebsiteConfig() {
 function submitRegister() {
 
   if (registerLoading.value) return
+
+  if (!ensureAgreed('register')) return
 
   if (!registerForm.email) {
     ElMessage({
@@ -757,7 +825,7 @@ function submitRegister() {
 
 .form-wrapper {
   position: fixed;
-  right: 0;
+  left: 0;
   height: 100%;
   z-index: 10;
   display: flex;
@@ -777,7 +845,7 @@ function submitRegister() {
   justify-content: center;
   width: 450px;
   height: 100%;
-  border-left: 1px solid var(--login-border);
+  border-right: 1px solid var(--login-border);
   box-shadow: var(--el-box-shadow-light);
   @media (max-width: 1024px) {
     padding: 20px 18px;
@@ -1083,6 +1151,122 @@ function submitRegister() {
   .form-desc {
     font-size: 13px;
     letter-spacing: 0.2px;
+  }
+}
+</style>
+
+<style lang="scss" scoped>
+/* ===== 登录页：背景视频/图片铺满 + 协议勾选 ===== */
+.login-bg-image,
+.login-bg-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.login-bg-video {
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.agreement-check {
+  margin: 2px 0 14px;
+  text-align: left;
+
+  :deep(.el-checkbox) {
+    height: auto;
+    align-items: flex-start;
+    white-space: normal;
+  }
+
+  :deep(.el-checkbox__input) {
+    margin-top: 2px;
+  }
+
+  :deep(.el-checkbox__label) {
+    white-space: normal;
+    line-height: 1.5;
+    font-size: 13px;
+    color: var(--form-desc-color);
+  }
+}
+
+.agreement-link {
+  color: var(--el-color-primary);
+  cursor: pointer;
+  text-decoration: none;
+}
+</style>
+
+<style lang="scss">
+/* 用户协议弹窗（dialog teleport 到 body，使用全局样式） */
+.agreement-dialog {
+  border-radius: var(--ui-radius-lg);
+  max-height: 86vh;
+
+  .el-dialog__header {
+    padding: 16px 20px 8px;
+  }
+
+  .el-dialog__body {
+    padding: 4px 20px 8px;
+  }
+
+  .el-dialog__footer {
+    padding: 8px 20px 16px;
+  }
+
+  .agreement-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+  }
+
+  .agreement-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--el-text-color-primary);
+  }
+
+  .agreement-meta {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+
+  .agreement-body {
+    max-height: 56vh;
+    overflow-y: auto;
+    padding-right: 8px;
+    text-align: left;
+    color: var(--el-text-color-regular);
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .agreement-section {
+    margin-bottom: 14px;
+  }
+
+  .agreement-heading {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    margin-bottom: 4px;
+  }
+
+  .agreement-para {
+    margin: 0 0 4px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .agreement-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
   }
 }
 </style>
