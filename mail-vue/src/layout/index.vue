@@ -137,12 +137,13 @@ onMounted(() => {
 </style>
 
 <style lang="scss" scoped>
-/* ===== 视觉升级：顶栏毛玻璃 ===== */
+/* ===== 顶栏：不使用 backdrop-filter（会给顶栏建立层叠上下文，导致非 teleport 的账户下拉被主内容盖住/点不到），
+   改用不透明底色 + 相对定位提升层级，保证顶栏浮层始终在最上层 ===== */
 .el-header {
-  background: color-mix(in srgb, var(--el-bg-color) 86%, transparent);
-  backdrop-filter: saturate(180%) blur(14px);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  background: var(--el-bg-color);
   border-bottom: 1px solid var(--el-border-color-lighter);
+  position: relative;
+  z-index: 40;
 }
 </style>
 

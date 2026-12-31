@@ -5,7 +5,7 @@ export function login(email, password, token) {
 }
 
 export function logout() {
-    return http.delete('/logout')
+    return http.delete('/logout', {noMsg: true})
 }
 
 export function register(form) {

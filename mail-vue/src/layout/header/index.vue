@@ -261,12 +261,32 @@ function changeAside() {
 }
 
 function clickLogout() {
+  if (logoutLoading.value) return
   logoutLoading.value = true
-  logout().then(() => {
+  userDropdownRef.value?.handleClose()
+  let settled = false
+  const finish = () => {
     localStorage.removeItem("token")
     router.replace('/login')
-  }).finally(() => {
     logoutLoading.value = false
+  }
+  // 无论服务端注销成功与否，都清除本地登录态并跳转，避免点击「退出」没有任何反应。
+  const guard = setTimeout(() => {
+    if (settled) return
+    settled = true
+    finish()
+  }, 2500)
+  logout().then(() => {
+    if (settled) return
+    settled = true
+    clearTimeout(guard)
+    finish()
+  }).catch(error => {
+    console.warn('logout request failed, clear local session anyway', error)
+    if (settled) return
+    settled = true
+    clearTimeout(guard)
+    finish()
   })
 }
 
