@@ -1276,11 +1276,6 @@ function submitRegister() {
   background: var(--mail-bg-paper);
 }
 
-:global(html.dark) #login-box {
-  --mail-bg-strength: 0.16;
-  --mail-bg-paper: #0f1218;
-  --mail-bg-edge: #1a2735;
-}
 
 .mail-bg {
   position: fixed;
@@ -1333,5 +1328,14 @@ function submitRegister() {
   .mail-bg::before {
     animation: none;
   }
+}
+</style>
+
+<style lang="scss">
+/* 深色主题下的默认登录背景变量（#login-box 自带同名浅色变量，需要在其上覆盖） */
+html.dark #login-box {
+  --mail-bg-strength: 0.16;
+  --mail-bg-paper: #0f1218;
+  --mail-bg-edge: #1a2735;
 }
 </style>
