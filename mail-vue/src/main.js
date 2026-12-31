@@ -32,9 +32,9 @@ const schemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
 schemeQuery.addEventListener?.('change', () => {
   if (uiStore.themeMode === 'system') syncThemeMode()
 })
-const themeOf = () => ({accent: uiStore.accentColor, radius: uiStore.radius, glow: uiStore.glow, asideGlow: uiStore.asideGlow, fontScale: uiStore.fontScale})
+const themeOf = () => ({accent: uiStore.accentColor, radius: uiStore.radius, glow: uiStore.glow, asideGlow: uiStore.asideGlow, fontScale: uiStore.fontScale, dark: uiStore.dark})
 applyCustomTheme(themeOf())
-watch(() => [uiStore.accentColor, uiStore.radius, uiStore.glow, uiStore.asideGlow, uiStore.fontScale], () => {
+watch(() => [uiStore.accentColor, uiStore.radius, uiStore.glow, uiStore.asideGlow, uiStore.fontScale, uiStore.dark], () => {
   applyCustomTheme(themeOf())
 }, {flush: 'sync'})
 await init()

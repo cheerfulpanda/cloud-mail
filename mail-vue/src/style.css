@@ -374,7 +374,6 @@ html.dark {
 .el-popper:has(.user-details) {
     background: var(--ui-overlay-bg) !important;
     background-image: none !important;
-    opacity: 1 !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
 }

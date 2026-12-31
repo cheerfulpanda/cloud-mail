@@ -69,20 +69,23 @@ export function normalizeRadius(radius) {
     return Math.max(0, Math.min(24, Math.round(num)))
 }
 
-export function applyAccent(color) {
+export function applyAccent(color, dark = false) {
     const rgb = parseHex(color)
     if (!rgb) return
     const root = document.documentElement.style
     const base = normalizeAccent(color)
     const white = {r: 255, g: 255, b: 255}
     const black = {r: 0, g: 0, b: 0}
+    const deep = {r: 20, g: 20, b: 20}
+    // 浅色向白色混合；深色与 Element Plus 暗色主题一致，向深色底混合，避免深色下 hover/浅色块发白
+    const lightMixer = dark ? deep : white
     root.setProperty('--el-color-primary', base)
-    root.setProperty('--el-color-primary-light-3', mix(rgb, white, 0.3))
-    root.setProperty('--el-color-primary-light-5', mix(rgb, white, 0.5))
-    root.setProperty('--el-color-primary-light-7', mix(rgb, white, 0.7))
-    root.setProperty('--el-color-primary-light-8', mix(rgb, white, 0.8))
-    root.setProperty('--el-color-primary-light-9', mix(rgb, white, 0.9))
-    root.setProperty('--el-color-primary-dark-2', mix(rgb, black, 0.2))
+    root.setProperty('--el-color-primary-light-3', mix(rgb, lightMixer, 0.3))
+    root.setProperty('--el-color-primary-light-5', mix(rgb, lightMixer, 0.5))
+    root.setProperty('--el-color-primary-light-7', mix(rgb, lightMixer, 0.7))
+    root.setProperty('--el-color-primary-light-8', mix(rgb, lightMixer, 0.8))
+    root.setProperty('--el-color-primary-light-9', mix(rgb, lightMixer, 0.9))
+    root.setProperty('--el-color-primary-dark-2', dark ? mix(rgb, white, 0.2) : mix(rgb, black, 0.2))
     root.setProperty('--ui-accent', base)
     root.setProperty('--ui-accent-soft', `color-mix(in srgb, ${base} 14%, transparent)`)
     root.setProperty('--ui-accent-ring', `color-mix(in srgb, ${base} 35%, transparent)`)
@@ -135,8 +138,8 @@ export function applyFontScale(scale) {
     document.documentElement.style.setProperty('--ui-font-scale', String(normalizeFontScale(scale)))
 }
 
-export function applyCustomTheme({accent, radius, glow, asideGlow, fontScale} = {}) {
-    if (accent !== undefined) applyAccent(accent)
+export function applyCustomTheme({accent, radius, glow, asideGlow, fontScale, dark} = {}) {
+    if (accent !== undefined) applyAccent(accent, !!dark)
     if (radius !== undefined) applyRadius(radius)
     if (glow !== undefined || asideGlow !== undefined) {
         applyGlow(glow ?? true, asideGlow ?? true)

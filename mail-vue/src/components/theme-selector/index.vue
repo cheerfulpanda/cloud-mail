@@ -178,7 +178,7 @@ function selectThemeMode(mode) {
 function selectAccent(color) {
   const value = normalizeAccent(color)
   uiStore.accentColor = value
-  applyAccent(value)
+  applyAccent(value, uiStore.dark)
 }
 
 function selectRadius(value) {
