@@ -3,13 +3,7 @@
     <div class="oauth-loading" :class="oauthLoading ? 'loading-show' : 'loading-hide'">
       <loading/>
     </div>
-    <div id="background-wrap" v-if="!settingStore.settings.background">
-      <div class="x1 cloud"></div>
-      <div class="x2 cloud"></div>
-      <div class="x3 cloud"></div>
-      <div class="x4 cloud"></div>
-      <div class="x5 cloud"></div>
-    </div>
+    <div class="mail-bg" v-if="!settingStore.settings.background" aria-hidden="true"></div>
     <video v-else-if="isVideoBackground" class="login-bg-video" :src="backgroundUrl" autoplay muted loop playsinline preload="auto"></video>
     <div v-else class="login-bg-image" :style="background"></div>
     <div class="form-wrapper">
@@ -1268,6 +1262,76 @@ function submitRegister() {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+  }
+}
+</style>
+
+<style lang="scss" scoped>
+/* ===== 默认登录背景：纸面渐变 + 斜向柔光带 + 细微噪点（左侧登录区保持安静，光影从右侧展开） ===== */
+#login-box {
+  --mail-bg-seconds: 12s;
+  --mail-bg-strength: 0.45;
+  --mail-bg-paper: #f8f9fa;
+  --mail-bg-edge: #d8e5f0;
+  background: var(--mail-bg-paper);
+}
+
+:global(html.dark) #login-box {
+  --mail-bg-strength: 0.16;
+  --mail-bg-paper: #0f1218;
+  --mail-bg-edge: #1a2735;
+}
+
+.mail-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      104deg,
+      var(--mail-bg-paper) 0%,
+      var(--mail-bg-paper) 30%,
+      var(--mail-bg-edge) 95%,
+      var(--mail-bg-edge) 100%
+    );
+}
+
+/* 斜向柔光带：x + 0.33 * (y - 0.5) 约 -18.26° */
+.mail-bg::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    108.26deg,
+    transparent 34%,
+    rgba(255, 255, 255, calc(var(--mail-bg-strength) * 0.55)) 50%,
+    transparent 66%
+  );
+  transform: translateX(18%);
+  animation: mail-light-sweep var(--mail-bg-seconds) ease-in-out infinite;
+  -webkit-mask-image: linear-gradient(90deg, transparent 28%, black 75%);
+  mask-image: linear-gradient(90deg, transparent 28%, black 75%);
+}
+
+/* 极轻微固定噪点，避免大面积渐变出现色带 */
+.mail-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes mail-light-sweep {
+  0%, 100% { transform: translateX(26%); }
+  50% { transform: translateX(8%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mail-bg::before {
+    animation: none;
   }
 }
 </style>
