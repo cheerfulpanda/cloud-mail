@@ -59,7 +59,7 @@ const zh = {
 	regResendTokenNotSet: '验证码发件域名未配置 Resend API Key',
 	regCodeTooFrequent: '验证码发送过于频繁，请稍后再试',
 	regCodeEmailLimit: '该邮箱获取验证码次数已达上限，请稍后再试',
-	regCodeIpLimit: '当前 IP 获取验证码次数已达上限，请稍后再试',
+	regCodeIpLimit: '当前 IP 今日获取验证码次数已达上限，请明天再试',
 	regCodeSendFail: '验证码发送失败，请稍后重试',
 	verifyEmailEmpty: '请输入接收验证码的邮箱',
 	verifyCodeEmpty: '请输入邮箱验证码',

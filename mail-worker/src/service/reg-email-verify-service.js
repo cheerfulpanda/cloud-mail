@@ -15,16 +15,26 @@ const RESEND_COOLDOWN = 60;
 const MAX_TRIES = 5;
 // 同一邮箱每小时最多发送次数
 const EMAIL_HOUR_LIMIT = 5;
-// 同一 IP 每小时最多发送次数
-const IP_HOUR_LIMIT = 20;
+// 同一 IP 每日最多申请次数默认值（后台「每 IP 每日验证码上限」可配置）
+const IP_DAY_LIMIT_DEFAULT = 20;
+// 每日限额按北京时间（UTC+8）0 点重置
+const DAY_TZ_OFFSET = 8 * 3600 * 1000;
 
 const KEY_CODE = 'reg-verify:code:';
 const KEY_COOLDOWN = 'reg-verify:cooldown:';
 const KEY_EMAIL_COUNT = 'reg-verify:email-count:';
-const KEY_IP_COUNT = 'reg-verify:ip-count:';
+const KEY_IP_DAY_COUNT = 'reg-verify:ip-day:';
 
 function normalizeEmail(email) {
 	return String(email || '').trim().toLowerCase();
+}
+
+function getIpDayWindow() {
+	const now = Date.now();
+	const local = new Date(now + DAY_TZ_OFFSET);
+	const dayKey = local.toISOString().slice(0, 10);
+	const nextDayStart = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1) - DAY_TZ_OFFSET;
+	return { dayKey, ttl: Math.max(60, Math.ceil((nextDayStart - now) / 1000)) };
 }
 
 const regEmailVerifyService = {
@@ -76,9 +86,14 @@ const regEmailVerifyService = {
 			throw new BizError(t('regCodeEmailLimit'));
 		}
 
+		const ipLimit = Number(settingRow.regEmailIpLimit) > 0
+			? Math.floor(Number(settingRow.regEmailIpLimit))
+			: IP_DAY_LIMIT_DEFAULT;
 		const ip = reqUtils.getIp(c);
-		const ipCount = Number(await kv.get(KEY_IP_COUNT + ip) || 0);
-		if (ipCount >= IP_HOUR_LIMIT) {
+		const { dayKey, ttl: ipDayTtl } = getIpDayWindow();
+		const ipDayKey = KEY_IP_DAY_COUNT + ip + ':' + dayKey;
+		const ipCount = Number(await kv.get(ipDayKey) || 0);
+		if (ipCount >= ipLimit) {
 			throw new BizError(t('regCodeIpLimit'));
 		}
 
@@ -120,7 +135,7 @@ const regEmailVerifyService = {
 		}
 
 		await kv.put(KEY_EMAIL_COUNT + email, String(emailCount + 1), { expirationTtl: 3600 });
-		await kv.put(KEY_IP_COUNT + ip, String(ipCount + 1), { expirationTtl: 3600 });
+		await kv.put(ipDayKey, String(ipCount + 1), { expirationTtl: ipDayTtl });
 
 		return { cooldown: RESEND_COOLDOWN, expireIn: CODE_TTL };
 	},

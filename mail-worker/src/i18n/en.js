@@ -59,7 +59,7 @@ const en = {
 	regResendTokenNotSet: 'Resend API key is not configured for the verification sender domain',
 	regCodeTooFrequent: 'Verification code requested too frequently. Please try again later',
 	regCodeEmailLimit: 'Too many verification codes requested for this email. Please try again later',
-	regCodeIpLimit: 'Too many verification codes requested from this IP. Please try again later',
+	regCodeIpLimit: 'This IP has reached today\'s verification code limit. Please try again tomorrow',
 	regCodeSendFail: 'Failed to send the verification code. Please try again later',
 	verifyEmailEmpty: 'Enter the email address to receive the verification code',
 	verifyCodeEmpty: 'Enter the email verification code',

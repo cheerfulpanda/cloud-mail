@@ -72,6 +72,7 @@ export const setting = sqliteTable('setting', {
 	webhookRetry: integer('webhook_retry').default(0).notNull(),
 	webhookSecret: text('webhook_secret').default('').notNull(),
 	regEmailVerify: integer('reg_email_verify').default(1).notNull(),
-	regEmailFrom: text('reg_email_from').default('').notNull()
+	regEmailFrom: text('reg_email_from').default('').notNull(),
+	regEmailIpLimit: integer('reg_email_ip_limit').default(20).notNull()
 });
 export default setting

@@ -409,6 +409,27 @@
                   </el-select>
                 </div>
               </div>
+              <div class="setting-item">
+                <div>
+                  <span>{{ $t('regEmailIpLimit') }}</span>
+                  <el-tooltip effect="dark" :content="$t('regEmailIpLimitDesc')">
+                    <Icon class="warning" icon="fe:warning" width="18" height="18"/>
+                  </el-tooltip>
+                </div>
+                <div>
+                  <el-input-number
+                      :model-value="setting.regEmailIpLimit"
+                      @change="changeField('regEmailIpLimit', $event)"
+                      :min="1"
+                      :max="100000"
+                      :precision="0"
+                      size="small"
+                      controls-position="right"
+                      style="width: 130px"
+                  />
+                  <span style="margin-left: 8px; font-size: 13px; color: var(--el-text-color-secondary);">{{ $t('regEmailIpLimitUnit') }}</span>
+                </div>
+              </div>
             </div>
           </div>
 

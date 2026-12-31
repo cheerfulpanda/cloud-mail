@@ -94,6 +94,7 @@ const settingService = {
 		setting.loginVerifyCount ??= 1;
 		setting.regEmailVerify ??= settingConst.regEmailVerify.CLOSE;
 		setting.regEmailFrom ??= '';
+		setting.regEmailIpLimit = Number(setting.regEmailIpLimit) > 0 ? Math.floor(Number(setting.regEmailIpLimit)) : 20;
 
 		setting.emailPrefixFilter = setting.emailPrefixFilter.split(",").filter(Boolean);
 		setting.autoRefresh = Number(setting.autoRefresh) === 1 ? 1 : 2; // 1 关闭，2 开启
@@ -190,6 +191,13 @@ const settingService = {
 			params.regEmailVerify = Number(params.regEmailVerify) === settingConst.regEmailVerify.OPEN
 				? settingConst.regEmailVerify.OPEN
 				: settingConst.regEmailVerify.CLOSE;
+		}
+
+		if (params.regEmailIpLimit !== undefined) {
+			const ipLimit = Number(params.regEmailIpLimit);
+			params.regEmailIpLimit = Number.isFinite(ipLimit) && ipLimit >= 1
+				? Math.min(Math.floor(ipLimit), 100000)
+				: 20;
 		}
 
 		await orm(c).update(setting).set({ ...params }).returning().get();

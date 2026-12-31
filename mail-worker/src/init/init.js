@@ -19,13 +19,20 @@ const dbInit = {
 		await this.v3_7_1DB(c);
 	},
 
-	// 注册邮箱验证码：开关与发件邮箱配置。
+	// 注册邮箱验证码：开关、发件邮箱与每 IP 每日申请上限。
 	async v3_7_1DB(c) {
 		try {
 			await c.env.db.batch([
 				c.env.db.prepare(`ALTER TABLE setting ADD COLUMN reg_email_verify INTEGER NOT NULL DEFAULT 1`),
 				c.env.db.prepare(`ALTER TABLE setting ADD COLUMN reg_email_from TEXT NOT NULL DEFAULT ''`)
 			]);
+		} catch (error) {
+			this.handleMigrationError(error);
+		}
+
+		// 单独一批：老库已存在前两列时，上一批会因 duplicate column 整体失败，不能把新列放在同一批里。
+		try {
+			await c.env.db.prepare(`ALTER TABLE setting ADD COLUMN reg_email_ip_limit INTEGER NOT NULL DEFAULT 20`).run();
 		} catch (error) {
 			this.handleMigrationError(error);
 		}
