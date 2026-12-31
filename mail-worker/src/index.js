@@ -42,7 +42,15 @@ export default {
 			 return resp || new Response('Not Found', { status: 404 });
 		 }
 
-		return env.assets.fetch(req);
+		const resp = await env.assets.fetch(req);
+		// HTML 入口不缓存：避免新版本部署后浏览器/边缘缓存了旧 index.html（引用已失效的旧资源哈希）导致白屏
+		const contentType = (resp.headers.get('content-type') || '').toLowerCase();
+		if (resp.status === 200 && contentType.includes('text/html')) {
+			const headers = new Headers(resp.headers);
+			headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+			return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
+		}
+		return resp;
 	},
 	email: email,
 	async scheduled(c, env, ctx) {
