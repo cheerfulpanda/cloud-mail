@@ -158,7 +158,7 @@
             <span class="empty-spark spark-b"></span>
           </div>
           <div class="empty-title">{{ $t('noMessagesFound') }}</div>
-          <div class="empty-desc">{{ $t('emptyMailboxHint') }}</div>
+          <div class="empty-desc">{{ $t(emptyHintKey) }}</div>
         </div>
       </div>
     </div>
@@ -383,6 +383,25 @@ function removesFromList(action) {
 }
 
 const folderList = computed(() => ['email', 'send', 'folder'].includes(props.type))
+// 不同邮箱的空状态提示跟随当前页面语义
+const emptyHintKey = computed(() => {
+  switch (props.type) {
+    case 'send':
+      return 'emptyHintSent'
+    case 'draft':
+      return 'emptyHintDraft'
+    case 'star':
+      return 'emptyHintStar'
+    case 'folder':
+      return 'emptyHintFolder'
+    case 'trash':
+      return 'emptyHintTrash'
+    case 'all-email':
+      return 'emptyHintAllMail'
+    default:
+      return 'emptyMailboxHint'
+  }
+})
 const visibleEmails = computed(() => {
   const {pendingRemovals, pendingMoves} = emailStore
   if (props.type === 'draft' || (!pendingRemovals.size && !pendingMoves.size)) return emailList

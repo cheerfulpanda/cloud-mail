@@ -147,11 +147,19 @@ onMounted(() => {
 </style>
 
 <style lang="scss" scoped>
-/* 侧栏收起时 el-aside 固定占用图标栏宽度，悬停浮层弹出时不挤压主区域 */
+/* 侧栏收起时 el-aside 固定占用图标栏宽度；悬停展开时同步加宽，主内容区自动让出显示范围 */
 .el-aside.aside-rail {
   width: 78px;
   flex-shrink: 0;
   overflow: visible;
+}
+
+.el-aside.aside-rail:has(.aside-root.is-hovered) {
+  width: 260px;
+}
+
+.el-aside {
+  transition: width 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .el-aside {

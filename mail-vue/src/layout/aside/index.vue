@@ -724,15 +724,9 @@ function openCompose() {
   width: 78px;
 }
 
-/* 收起态悬停：浮层方式弹出完整侧栏，不挤压右侧内容 */
+/* 收起态悬停：在文档流中自动展开，右侧内容同步让出显示范围（不再浮层遮挡） */
 .aside-root.is-hovered {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 120;
   width: 260px;
-  height: 100%;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42), 4px 0 0 rgba(255, 255, 255, 0.04);
 }
 
 /* 展开时文字淡入，避免宽度过渡期间文字挤压变形 */
