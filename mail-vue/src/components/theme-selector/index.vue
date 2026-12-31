@@ -79,10 +79,48 @@
         </div>
       </div>
 
+      <div class="custom-row">
+        <div class="custom-label">{{ t('fontSize') }}</div>
+        <div class="radius-picker" role="radiogroup" :aria-label="t('fontSize')">
+          <button
+            v-for="option in fontOptions"
+            :key="option.key"
+            type="button"
+            class="radius-option"
+            :class="{ 'is-active': normalizedFont === option.value }"
+            role="radio"
+            :aria-checked="normalizedFont === option.value"
+            @click="selectFont(option.value)"
+          >
+            <span class="font-demo" :style="{ fontSize: (12 * option.value) + 'px' }">Aa</span>
+            <span>{{ t(option.label) }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="custom-row">
+        <div class="custom-label">{{ t('glowSettings') }}</div>
+        <div class="glow-options">
+          <div class="glow-item">
+            <span class="glow-text">
+              <span class="glow-name">{{ t('glowOverall') }}</span>
+              <span class="glow-desc">{{ t('glowOverallDesc') }}</span>
+            </span>
+            <el-switch :model-value="uiStore.glow" size="small" @change="toggleGlow"/>
+          </div>
+          <div class="glow-item" :class="{ 'is-disabled': !uiStore.glow }">
+            <span class="glow-text">
+              <span class="glow-name">{{ t('asideGlow') }}</span>
+              <span class="glow-desc">{{ t('asideGlowDesc') }}</span>
+            </span>
+            <el-switch :model-value="uiStore.asideGlow && uiStore.glow" :disabled="!uiStore.glow" size="small" @change="toggleAsideGlow"/>
+          </div>
+        </div>
+      </div>
+
       <div class="custom-preview" aria-hidden="true">
         <span class="preview-bubble me">{{ t('customPreviewMe') }}</span>
         <span class="preview-bubble other">{{ t('customPreviewOther') }}</span>
-        <span class="preview-action">{{ t('customPreviewAction') }}</span>
       </div>
     </div>
   </div>
@@ -95,10 +133,14 @@ import {Icon} from '@iconify/vue'
 import {useUiStore} from '@/store/ui.js'
 import {
   ACCENT_PRESETS,
+  FONT_SCALE_OPTIONS,
   normalizeAccent,
+  normalizeFontScale,
   normalizeRadius,
   RADIUS_OPTIONS,
   applyAccent,
+  applyFontScale,
+  applyGlow,
   applyRadius
 } from '@/utils/theme.js'
 
@@ -116,9 +158,16 @@ const radiusOptions = [
   {key: 'standard', value: RADIUS_OPTIONS[1].value, label: 'radiusStandard'},
   {key: 'soft', value: RADIUS_OPTIONS[2].value, label: 'radiusSoft'},
 ]
+const fontOptions = [
+  {key: 'small', value: FONT_SCALE_OPTIONS[0].value, label: 'fontSmall'},
+  {key: 'standard', value: FONT_SCALE_OPTIONS[1].value, label: 'fontStandard'},
+  {key: 'large', value: FONT_SCALE_OPTIONS[2].value, label: 'fontLarge'},
+  {key: 'xlarge', value: FONT_SCALE_OPTIONS[3].value, label: 'fontXLarge'},
+]
 
 const normalizedAccent = computed(() => normalizeAccent(uiStore.accentColor))
 const normalizedRadius = computed(() => normalizeRadius(uiStore.radius))
+const normalizedFont = computed(() => normalizeFontScale(uiStore.fontScale))
 const isCustomAccent = computed(() => !ACCENT_PRESETS.some(p => p.color === normalizedAccent.value))
 
 function changeDark(nextIsDark) {
@@ -144,6 +193,22 @@ function selectRadius(value) {
   const radius = normalizeRadius(value)
   uiStore.radius = radius
   applyRadius(radius)
+}
+
+function selectFont(value) {
+  const scale = normalizeFontScale(value)
+  uiStore.fontScale = scale
+  applyFontScale(scale)
+}
+
+function toggleGlow(value) {
+  uiStore.glow = !!value
+  applyGlow(uiStore.glow, uiStore.asideGlow)
+}
+
+function toggleAsideGlow(value) {
+  uiStore.asideGlow = !!value
+  applyGlow(uiStore.glow, uiStore.asideGlow)
 }
 </script>
 
@@ -422,15 +487,53 @@ function selectRadius(value) {
     background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
   }
 
-  .preview-action {
-    margin-left: auto;
-    padding: 7px 14px;
+
+}
+
+.font-demo {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  min-width: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.glow-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.glow-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--el-border-color-lighter);
+  background: var(--el-bg-color);
+
+  &.is-disabled {
+    opacity: 0.55;
+  }
+
+  .glow-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .glow-name {
+    font-size: 13px;
+    color: var(--el-text-color-primary);
+  }
+
+  .glow-desc {
     font-size: 12px;
-    font-weight: 600;
-    color: #fff;
-    border-radius: var(--ui-radius-sm);
-    background: var(--el-color-primary);
-    box-shadow: 0 6px 16px var(--ui-accent-ring);
+    color: var(--el-text-color-secondary);
   }
 }
 </style>

@@ -19,9 +19,10 @@ initDevice()
 const app = createApp(App).use(pinia)
 // 自定义风格在挂载前就生效，避免首屏闪烁。
 const uiStore = useUiStore()
-applyCustomTheme({accent: uiStore.accentColor, radius: uiStore.radius})
-watch(() => [uiStore.accentColor, uiStore.radius], ([accent, radius]) => {
-  applyCustomTheme({accent, radius})
+const themeOf = () => ({accent: uiStore.accentColor, radius: uiStore.radius, glow: uiStore.glow, asideGlow: uiStore.asideGlow, fontScale: uiStore.fontScale})
+applyCustomTheme(themeOf())
+watch(() => [uiStore.accentColor, uiStore.radius, uiStore.glow, uiStore.asideGlow, uiStore.fontScale], () => {
+  applyCustomTheme(themeOf())
 }, {flush: 'sync'})
 await init()
 watch(() => useAccountStore().currentAccountId, () => useEmailStore().clearDetails(), {flush: 'sync'})

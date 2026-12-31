@@ -812,3 +812,14 @@ addCollection({
     "sparkle": { "body": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.5 13.8 9l5.5 1.8-5.5 1.8L12 18.1l-1.8-5.5-5.5-1.8L10.2 9z\"/><path d=\"M18.6 16.2v3.2M17 17.8h3.2\"/></g>" }
   }
 })
+
+addCollection({
+  "prefix": "cm",
+  "width": 24,
+  "height": 24,
+  "icons": {
+    "arrow-dock-left": { "body": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19.4 12H7.1\"/><path d=\"m11.5 6.9-5.1 5.1 5.1 5.1\"/><path d=\"M4.2 8.6v6.8\"/></g>" },
+    "arrow-dock-right": { "body": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.6 12h12.3\"/><path d=\"m12.5 6.9 5.1 5.1-5.1 5.1\"/><path d=\"M19.8 8.6v6.8\"/></g>" },
+    "sun-line": { "body": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6\"/></g>" }
+  }
+})

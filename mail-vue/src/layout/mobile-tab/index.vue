@@ -122,7 +122,7 @@ function openCompose() {
     font-weight: 600;
 
     .iconify {
-      filter: drop-shadow(0 4px 8px var(--ui-accent-ring));
+      filter: drop-shadow(0 4px 8px var(--ui-glow-3));
     }
   }
 }
@@ -138,7 +138,7 @@ function openCompose() {
   border-radius: 50%;
   color: #fff;
   background: linear-gradient(140deg, var(--el-color-primary-light-3), var(--el-color-primary) 45%, var(--el-color-primary-dark-2));
-  box-shadow: 0 10px 22px var(--ui-accent-ring), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 10px 20px var(--ui-glow-2), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   cursor: pointer;
   transition: transform 0.15s ease;
 

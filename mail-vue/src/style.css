@@ -254,3 +254,87 @@ html[data-device="mobile"] ::-webkit-scrollbar {
 html[data-device="mobile"] .el-button {
     min-height: 38px;
 }
+
+/* ============ 光效、字号缩放与深色柔化 ============ */
+:root {
+    /* 光效强度：默认已调淡；由 html.glow-off / html.aside-glow-off 统一关闭 */
+    --ui-glow-1: color-mix(in srgb, var(--el-color-primary) 15%, transparent);
+    --ui-glow-2: color-mix(in srgb, var(--el-color-primary) 24%, transparent);
+    --ui-glow-3: color-mix(in srgb, var(--el-color-primary) 34%, transparent);
+    --ui-glow-white: rgba(255, 255, 255, 0.42);
+    --aside-glow-a: color-mix(in srgb, var(--el-color-primary) 15%, transparent);
+    --aside-glow-b: rgba(124, 92, 255, 0.09);
+    --ui-font-scale: 1;
+}
+
+html.glow-off {
+    --ui-glow-1: transparent;
+    --ui-glow-2: transparent;
+    --ui-glow-3: transparent;
+    --ui-glow-white: transparent;
+    --aside-glow-a: transparent;
+    --aside-glow-b: transparent;
+}
+
+html.aside-glow-off {
+    --aside-glow-a: transparent !important;
+    --aside-glow-b: transparent !important;
+}
+
+/* 深色模式：柔化文字与强调色按钮/标签，避免亮青色在深底上过于刺眼 */
+html.dark {
+    --el-text-color-primary: #d9dee7 !important;
+    --el-text-color-regular: #b6bec9 !important;
+    --el-text-color-secondary: #8d95a5 !important;
+    --el-text-color-placeholder: #737b8a !important;
+    --regular-text-color: #aeb6c4;
+    --secondary-text-color: #8d95a5;
+}
+
+html.dark .el-button--primary:not(.is-plain):not(.is-link):not(.is-text):not(.is-disabled) {
+    --el-button-bg-color: color-mix(in srgb, var(--el-color-primary) 58%, #131a24);
+    --el-button-border-color: color-mix(in srgb, var(--el-color-primary) 46%, #131a24);
+    --el-button-hover-bg-color: color-mix(in srgb, var(--el-color-primary) 72%, #131a24);
+    --el-button-hover-border-color: color-mix(in srgb, var(--el-color-primary) 58%, #131a24);
+    --el-button-active-bg-color: color-mix(in srgb, var(--el-color-primary) 50%, #131a24);
+    --el-button-text-color: #eef3f8;
+    --el-button-hover-text-color: #ffffff;
+    box-shadow: none;
+}
+
+html.dark .el-tag {
+    --el-tag-border-color: transparent;
+}
+
+html.dark .el-tag--primary {
+    --el-tag-bg-color: color-mix(in srgb, var(--el-color-primary) 20%, transparent);
+    --el-tag-text-color: color-mix(in srgb, var(--el-color-primary) 45%, #ffffff);
+    --el-tag-border-color: color-mix(in srgb, var(--el-color-primary) 30%, transparent);
+}
+
+html.dark .el-tag--success {
+    --el-tag-bg-color: color-mix(in srgb, var(--el-color-success) 18%, transparent);
+    --el-tag-text-color: color-mix(in srgb, var(--el-color-success) 45%, #ffffff);
+}
+
+html.dark .el-tag--warning {
+    --el-tag-bg-color: color-mix(in srgb, var(--el-color-warning) 18%, transparent);
+    --el-tag-text-color: color-mix(in srgb, var(--el-color-warning) 50%, #ffffff);
+}
+
+html.dark .el-tag--danger {
+    --el-tag-bg-color: color-mix(in srgb, var(--el-color-danger) 20%, transparent);
+    --el-tag-text-color: color-mix(in srgb, var(--el-color-danger) 45%, #ffffff);
+}
+
+html.dark .el-tag--info {
+    --el-tag-bg-color: rgba(255, 255, 255, 0.08);
+    --el-tag-text-color: #aab3c2;
+}
+
+html.dark .el-table {
+    --el-table-text-color: #c3cad6;
+    --el-table-header-text-color: #9aa3b2;
+    --el-table-border-color: rgba(255, 255, 255, 0.07);
+    --el-table-row-hover-bg-color: rgba(255, 255, 255, 0.04);
+}

@@ -1048,7 +1048,7 @@ function submitRegister() {
     height: 42px;
     flex-shrink: 0;
     border-radius: 12px;
-    box-shadow: 0 10px 22px color-mix(in srgb, var(--el-color-primary) 32%, transparent);
+    box-shadow: 0 10px 22px var(--ui-glow-2);
   }
 
   .form-title {
@@ -1066,13 +1066,13 @@ function submitRegister() {
     letter-spacing: 0.4px;
     border-radius: var(--ui-radius-sm, 8px);
     background: linear-gradient(135deg, var(--el-color-primary-light-3), var(--el-color-primary) 45%, var(--el-color-primary-dark-2));
-    box-shadow: 0 10px 22px color-mix(in srgb, var(--el-color-primary) 30%, transparent);
+    box-shadow: 0 10px 22px var(--ui-glow-2);
     transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
 
     &:hover {
       filter: brightness(1.05);
       transform: translateY(-1px);
-      box-shadow: 0 14px 26px color-mix(in srgb, var(--el-color-primary) 36%, transparent);
+      box-shadow: 0 14px 26px var(--ui-glow-3);
     }
 
     &:active {

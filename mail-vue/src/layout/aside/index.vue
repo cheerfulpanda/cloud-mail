@@ -1,4 +1,5 @@
 <template>
+  <div class="aside-root" :class="{ 'is-collapsed': collapsed }">
   <el-scrollbar class="scroll">
     <div>
       <div class="title" :class="{ 'title-display': titleUsesDisplayFont }">
@@ -118,6 +119,16 @@
       </el-menu>
     </div>
   </el-scrollbar>
+  <div class="aside-foot">
+    <button type="button" class="aside-toggle"
+            :title="collapsed ? t('expandSidebar') : t('collapseSidebar')"
+            :aria-label="collapsed ? t('expandSidebar') : t('collapseSidebar')"
+            :aria-expanded="!collapsed"
+            @click="toggleCollapse">
+      <Icon :icon="collapsed ? 'cm:arrow-dock-right' : 'cm:arrow-dock-left'" width="19" height="19"/>
+    </button>
+  </div>
+  </div>
   <el-dialog v-model="editor.open" append-to-body :title="$t(editor.id ? 'editFolder' : 'newFolder')"
              width="min(380px, 90vw)" :close-on-click-modal="!busy" :close-on-press-escape="!busy"
              :show-close="!busy" @opened="nameInput?.focus()">
@@ -143,6 +154,7 @@ import { useRoute } from "vue-router";
 import {Icon} from "@iconify/vue";
 import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
+import {useDevice} from "@/composables/useDevice.js";
 
 const settingStore = useSettingStore();
 const uiStore = useUiStore();
@@ -152,6 +164,12 @@ const moreOpen = computed({
   set: value => { uiStore.moreOpen = value }
 })
 const {t} = useI18n()
+// 桌面端可收起为图标栏，手机端抽屉里始终保持展开
+const {isMobile: isPhone} = useDevice()
+const collapsed = computed(() => uiStore.asideCollapsed && !isPhone.value)
+function toggleCollapse() {
+  uiStore.asideCollapsed = !uiStore.asideCollapsed
+}
 const emailStore = useEmailStore()
 const foldersOpen = computed({
   get: () => uiStore.foldersOpen ?? (route.name === 'folder'),
@@ -511,10 +529,7 @@ function openCompose() {
 <style lang="scss" scoped>
 /* ===== 视觉升级：侧边栏 ===== */
 .scroll :deep(.el-scrollbar__wrap--hidden-default) {
-  background:
-    radial-gradient(140% 55% at 0% 0%, color-mix(in srgb, var(--el-color-primary) 30%, transparent), transparent 62%),
-    radial-gradient(90% 45% at 100% 100%, rgba(124, 92, 255, 0.22), transparent 60%),
-    linear-gradient(180deg, #161a2e 0%, #131728 58%, #0e1120 100%) !important;
+  background: transparent !important;
 }
 
 .scroll :deep(.el-menu),
@@ -550,7 +565,7 @@ function openCompose() {
 .scroll :deep(.el-menu-item.choose-item) {
   color: #fff;
   background: linear-gradient(135deg, color-mix(in srgb, var(--el-color-primary) 80%, #0b1020), color-mix(in srgb, var(--el-color-primary) 42%, transparent)) !important;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--el-color-primary) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 20px var(--ui-glow-2), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .scroll :deep(.el-menu-item.choose-item)::before {
@@ -562,7 +577,7 @@ function openCompose() {
   width: 3px;
   border-radius: 3px;
   background: #fff;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 10px var(--ui-glow-white);
 }
 
 .compose-bar {
@@ -571,14 +586,14 @@ function openCompose() {
   font-weight: 600;
   letter-spacing: 0.4px;
   background: linear-gradient(135deg, var(--el-color-primary-light-3), var(--el-color-primary) 45%, var(--el-color-primary-dark-2));
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--el-color-primary) 38%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 24px var(--ui-glow-2), inset 0 1px 0 rgba(255, 255, 255, 0.26);
   transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
 
   &:hover {
     filter: brightness(1.06);
     transform: translateY(-1px);
     background: linear-gradient(135deg, var(--el-color-primary-light-3), var(--el-color-primary) 45%, var(--el-color-primary-dark-2));
-    box-shadow: 0 14px 28px color-mix(in srgb, var(--el-color-primary) 44%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    box-shadow: 0 14px 28px var(--ui-glow-3), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   }
 
   &:active {
@@ -636,6 +651,158 @@ function openCompose() {
     height: 1px;
     margin-right: 16px;
     background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent);
+  }
+}
+</style>
+
+<style lang="scss" scoped>
+/* ===== 可收缩侧边栏（参考 Cloudflare 侧栏：收起只留图标） ===== */
+.aside-root {
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(140% 55% at 0% 0%, var(--aside-glow-a), transparent 62%),
+    radial-gradient(90% 45% at 100% 100%, var(--aside-glow-b), transparent 60%),
+    linear-gradient(180deg, #161a2e 0%, #131728 58%, #0e1120 100%);
+  transition: width 0.18s ease;
+}
+
+.aside-root.is-collapsed {
+  width: 78px;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.aside-foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 10px 14px 14px;
+}
+
+.aside-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+
+  &:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, 0.5);
+    outline-offset: 2px;
+  }
+}
+
+.is-collapsed .aside-foot {
+  justify-content: center;
+  padding: 10px 0 14px;
+}
+
+.is-collapsed {
+  .title {
+    justify-content: center;
+    padding: 0;
+    margin: 12px 0 10px;
+
+    > div {
+      display: none;
+    }
+  }
+
+  .compose-bar {
+    width: 44px;
+    height: 40px;
+    margin: 0 auto 12px;
+    padding: 0;
+    gap: 0;
+
+    span {
+      display: none;
+    }
+  }
+
+  .menu-name {
+    display: none;
+  }
+
+  .more-toggle,
+  .folder-heading {
+    display: none !important;
+  }
+
+  #more-menu,
+  #folder-menu {
+    display: grid !important;
+  }
+
+  :deep(.el-menu-item) {
+    justify-content: center;
+    padding: 0 !important;
+    margin: 3px 12px !important;
+    height: 38px;
+  }
+
+  #more-menu .el-menu-item,
+  #folder-menu .el-menu-item {
+    justify-content: center;
+    padding: 0 !important;
+    margin: 3px 12px !important;
+  }
+
+  .folder-row > .el-dropdown,
+  .folder-row > .folder-action {
+    display: none;
+  }
+
+  .manage-title {
+    height: 1px;
+    margin: 10px 18px;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 0;
+    overflow: hidden;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  :deep(.el-menu) {
+    width: 78px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .aside-root,
+  .aside-root.is-collapsed {
+    width: 260px;
+  }
+
+  .aside-foot {
+    display: none;
   }
 }
 </style>

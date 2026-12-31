@@ -6,6 +6,22 @@ import Components from 'unplugin-vue-components/vite'
 import {ElementPlusResolver} from 'unplugin-vue-components/resolvers'
 import {VitePWA} from 'vite-plugin-pwa';
 
+// 把样式里写死的 px 字号统一包一层 var(--ui-font-scale, 1)，
+// 这样「字体大小」设置只需要改一个 CSS 变量，全站（含 Element Plus）字号都会跟着缩放。
+const fontScalePlugin = () => ({
+    postcssPlugin: 'cm-font-scale',
+    Declaration(decl) {
+        if (decl.prop !== 'font-size') return
+        const value = String(decl.value || '').trim()
+        const matched = /^(\d+(?:\.\d+)?)px$/.exec(value)
+        if (!matched) return
+        const px = parseFloat(matched[1])
+        if (px < 8) return
+        decl.value = `calc(${value} * var(--ui-font-scale, 1))`
+    }
+})
+fontScalePlugin.postcss = true
+
 export default defineConfig(({mode}) => {
     const env = loadEnv(mode, process.cwd(), 'VITE')
     return {
@@ -46,6 +62,11 @@ export default defineConfig(({mode}) => {
                 resolvers: [ElementPlusResolver()],
             })
         ],
+        css: {
+            postcss: {
+                plugins: [fontScalePlugin()]
+            }
+        },
         resolve: {
             alias: {
                 '@': path.resolve(__dirname, 'src')

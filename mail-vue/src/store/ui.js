@@ -15,9 +15,14 @@ export const useUiStore = defineStore('ui', {
         previewData: {},
         key: 0,
         dark: false,
-        // 自定义风格：主色调与界面圆角
+        // 自定义风格：主色调、界面圆角、字体缩放与光效
         accentColor: '#1890ff',
         radius: 10,
+        fontScale: 1,
+        glow: true,
+        asideGlow: true,
+        // 桌面端侧边栏是否收起为图标栏
+        asideCollapsed: false,
         asideCount: {
             email: 0,
             send: 0,
@@ -37,6 +42,6 @@ export const useUiStore = defineStore('ui', {
         }
     },
     persist: {
-        pick: ['accountShow', 'dark', 'moreOpen', 'foldersOpen', 'accentColor', 'radius'],
+        pick: ['accountShow', 'dark', 'moreOpen', 'foldersOpen', 'accentColor', 'radius', 'fontScale', 'glow', 'asideGlow', 'asideCollapsed'],
     },
 })

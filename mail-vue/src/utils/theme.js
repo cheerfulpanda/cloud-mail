@@ -13,11 +13,19 @@ export const ACCENT_PRESETS = [
 
 export const DEFAULT_ACCENT = '#1890ff'
 export const DEFAULT_RADIUS = 10
+export const DEFAULT_FONT_SCALE = 1
 
 export const RADIUS_OPTIONS = [
     {key: 'sharp', value: 2},
     {key: 'standard', value: 10},
     {key: 'soft', value: 16}
+]
+
+export const FONT_SCALE_OPTIONS = [
+    {key: 'small', value: 0.9},
+    {key: 'standard', value: 1},
+    {key: 'large', value: 1.1},
+    {key: 'xlarge', value: 1.2}
 ]
 
 function parseHex(hex) {
@@ -84,7 +92,29 @@ export function applyRadius(radius) {
     root.setProperty('--ui-radius-lg', `${Math.min(28, Math.round(value * 1.6))}px`)
 }
 
-export function applyCustomTheme({accent, radius} = {}) {
+export function normalizeFontScale(scale) {
+    const num = Number(scale)
+    if (!Number.isFinite(num)) return DEFAULT_FONT_SCALE
+    return Math.round(Math.max(0.8, Math.min(1.4, num)) * 100) / 100
+}
+
+// 光效开关：glow 总开关；asideGlow 单独控制侧边栏背景光。
+export function applyGlow(glow = true, asideGlow = true) {
+    const root = document.documentElement
+    root.classList.toggle('glow-off', !glow)
+    root.classList.toggle('aside-glow-off', !glow || !asideGlow)
+}
+
+// 字体缩放：写入 --ui-font-scale，构建时已把 px 字号转换为 calc(Npx * var(--ui-font-scale))。
+export function applyFontScale(scale) {
+    document.documentElement.style.setProperty('--ui-font-scale', String(normalizeFontScale(scale)))
+}
+
+export function applyCustomTheme({accent, radius, glow, asideGlow, fontScale} = {}) {
     if (accent !== undefined) applyAccent(accent)
     if (radius !== undefined) applyRadius(radius)
+    if (glow !== undefined || asideGlow !== undefined) {
+        applyGlow(glow ?? true, asideGlow ?? true)
+    }
+    if (fontScale !== undefined) applyFontScale(fontScale)
 }

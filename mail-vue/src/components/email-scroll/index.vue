@@ -149,7 +149,17 @@
                        :showUserInfo="showUserInfo"
                        :type="type"/>
       <div class="empty" v-if="noLoading && visibleEmails.length === 0 && !loading">
-        <el-empty :image-size="isMobile ? 120 : null" :description="$t('noMessagesFound')"/>
+        <div class="empty-state">
+          <div class="empty-art" aria-hidden="true">
+            <span class="empty-halo"></span>
+            <span class="empty-halo inner"></span>
+            <Icon icon="cm:mail" width="50" height="50"/>
+            <span class="empty-spark spark-a"></span>
+            <span class="empty-spark spark-b"></span>
+          </div>
+          <div class="empty-title">{{ $t('noMessagesFound') }}</div>
+          <div class="empty-desc">{{ $t('emptyMailboxHint') }}</div>
+        </div>
       </div>
     </div>
     <el-dropdown
@@ -1118,6 +1128,77 @@ function renderHighlight(value, field) {
     align-items: center;
     height: 100%;
     width: 100%;
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .empty-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    margin-bottom: 14px;
+    color: var(--el-color-primary);
+
+    .iconify {
+      position: relative;
+      opacity: 0.92;
+    }
+  }
+
+  .empty-halo {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px dashed color-mix(in srgb, var(--el-color-primary) 26%, transparent);
+    background: radial-gradient(circle at 34% 28%, var(--ui-glow-1), transparent 68%);
+
+    &.inner {
+      inset: 16px;
+      border-style: solid;
+      border-color: color-mix(in srgb, var(--el-color-primary) 14%, transparent);
+      background: transparent;
+    }
+  }
+
+  .empty-spark {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--el-color-primary) 42%, transparent);
+
+    &.spark-a {
+      top: 13px;
+      right: 15px;
+    }
+
+    &.spark-b {
+      bottom: 20px;
+      left: 11px;
+      width: 4px;
+      height: 4px;
+      opacity: 0.7;
+    }
+  }
+
+  .empty-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+  }
+
+  .empty-desc {
+    font-size: 12.5px;
+    color: var(--el-text-color-secondary);
   }
 
   .noLoading {

@@ -80,6 +80,12 @@
                 </div>
               </div>
             </div>
+            <div class="personal-settings">
+              <el-button @click="goSetting">
+                <el-icon style="margin-right: 6px"><Icon icon="fluent:settings-48-regular"/></el-icon>
+                {{ $t('personalSettings') }}
+              </el-button>
+            </div>
             <div class="logout">
               <el-button type="primary" :loading="logoutLoading" @click="clickLogout">{{ $t('logOut') }}</el-button>
             </div>
@@ -243,6 +249,11 @@ async function copyEmail(email) {
 function changeLang(lang) {
   setExtend(lang === 'en' ? 'en' : 'zh-cn')
   settingStore.lang = lang
+}
+
+function goSetting() {
+  userDropdownRef.value?.handleClose()
+  router.push({name: 'setting'})
 }
 
 function changeAside() {
@@ -584,6 +595,35 @@ onBeforeUnmount(() => {
 @media (max-width: 767px) {
   .breadcrumb-item {
     font-size: 17px;
+  }
+}
+</style>
+
+<style lang="scss" scoped>
+/* 账户下拉中的个人设置入口 */
+.user-details {
+  .personal-settings {
+    width: 100%;
+    padding: 0 10px;
+    margin-top: 16px;
+
+    .el-button {
+      width: 100%;
+      height: 30px;
+      border-radius: 6px;
+      color: var(--el-text-color-primary);
+      background: var(--el-fill-color-light);
+      border-color: transparent;
+
+      &:hover {
+        color: var(--el-color-primary);
+        background: var(--ui-accent-soft);
+      }
+    }
+  }
+
+  .logout {
+    margin-top: 10px;
   }
 }
 </style>
