@@ -442,7 +442,7 @@ function handleDelete() {
     gap: 3px;
     padding: 7px 8px;
     border: 0;
-    border-radius: 12px;
+    border-radius: var(--ui-radius);
     background: transparent;
     color: var(--el-text-color-regular);
     font-size: 11px;
@@ -528,7 +528,7 @@ function handleDelete() {
       margin-bottom: 30px;
       border: 1px solid var(--light-border-color);
       padding: 14px;
-      border-radius: 6px;
+      border-radius: var(--ui-radius);
       width: fit-content;
       .att-box {
         min-width: min(410px,calc(100vw - 60px));
@@ -554,7 +554,7 @@ function handleDelete() {
         }
         background: var(--light-ill);
         padding: 5px 7px;
-        border-radius: 4px;
+        border-radius: var(--ui-radius-sm);
         align-self: start;
         display: grid;
         grid-template-columns: auto 1fr auto auto;

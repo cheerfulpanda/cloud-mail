@@ -787,7 +787,7 @@ function submitRegister() {
   @media (max-width: 767px) {
     border: 1px solid var(--login-border);
     padding: 20px 18px;
-    border-radius: 6px;
+    border-radius: var(--ui-radius-lg);
     height: fit-content;
     width: 100%;
     margin-right: 18px;
@@ -797,7 +797,7 @@ function submitRegister() {
   .btn {
     height: 36px;
     width: 100%;
-    border-radius: 6px;
+    border-radius: var(--ui-radius-sm);
   }
 
   .form-desc {
@@ -822,12 +822,12 @@ function submitRegister() {
   }
 
   :deep(.el-input__wrapper) {
-    border-radius: 6px;
+    border-radius: var(--ui-radius-sm);
     background: var(--el-bg-color);
   }
 
   .email-input :deep(.el-input__wrapper) {
-    border-radius: 6px 0 0 6px;
+    border-radius: var(--ui-radius-sm) 0 0 var(--ui-radius-sm);
     background: var(--el-bg-color);
   }
 
@@ -1047,7 +1047,7 @@ function submitRegister() {
     width: 42px;
     height: 42px;
     flex-shrink: 0;
-    border-radius: 12px;
+    border-radius: var(--ui-radius);
     box-shadow: 0 10px 22px var(--ui-glow-2);
   }
 

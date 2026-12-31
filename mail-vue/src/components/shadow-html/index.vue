@@ -7,24 +7,27 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
 import { sanitizeEmailHtml } from '@/utils/email-html.js'
+import { useUiStore } from '@/store/ui.js'
 
 const BLOCKED_TAGS = new Set(['SCRIPT', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'BASE', 'FRAME'])
 
-const HOST_CSS = `
+const uiStore = useUiStore()
+
+const COMMON_CSS = `
   :host {
     all: initial;
     width: 100%;
     height: 100%;
     font-family: Inter, 'Helvetica Neue', Helvetica, 'PingFang SC',
                 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif;
-    font-size: 14px;
+    font-size: calc(14px * var(--ui-font-scale, 1));
     line-height: 1.5;
     color: #13181D;
     word-break: break-word;
   }
 
   h1, h2, h3, h4 {
-    font-size: 18px;
+    font-size: calc(18px * var(--ui-font-scale, 1));
     font-weight: 700;
   }
 
@@ -37,16 +40,37 @@ const HOST_CSS = `
     color: #0E70DF;
   }
 
+  img:not(table img) {
+    max-width: 100%;
+    height: auto !important;
+  }
+`
+
+const LIGHT_HOST_CSS = COMMON_CSS + `
   .shadow-content {
     background: #FFFFFF;
     width: fit-content;
     height: fit-content;
     min-width: 100%;
   }
+`
 
-  img:not(table img) {
-    max-width: 100%;
-    height: auto !important;
+// 深色模式：对邮件内容整体做反色 + 色相回转，浅底深字的 HTML 邮件也能融入深色界面；
+// 图片/视频/内嵌框架再反色一次，还原原本颜色。
+const DARK_HOST_CSS = COMMON_CSS + `
+  .shadow-content {
+    background: #ECECEC;
+    width: fit-content;
+    height: fit-content;
+    min-width: 100%;
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  .shadow-content img,
+  .shadow-content video,
+  .shadow-content picture,
+  .shadow-content iframe {
+    filter: invert(1) hue-rotate(180deg);
   }
 `
 
@@ -65,7 +89,7 @@ function updateContent() {
   if (!shadowRoot) return
 
   const style = document.createElement('style')
-  style.textContent = HOST_CSS
+  style.textContent = uiStore.dark ? DARK_HOST_CSS : LIGHT_HOST_CSS
 
   const content = document.createElement('div')
   content.className = 'shadow-content'
@@ -114,7 +138,7 @@ onMounted(() => {
   autoScale()
 })
 
-watch(() => props.html, () => {
+watch(() => [props.html, uiStore.dark], () => {
   updateContent()
   autoScale()
 })

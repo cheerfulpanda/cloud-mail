@@ -225,7 +225,7 @@ function toggleAsideGlow(value) {
   min-width: 0;
   padding: 8px;
   border: 1px solid var(--el-border-color);
-  border-radius: 8px;
+  border-radius: var(--ui-radius-sm);
   cursor: pointer;
 
   &:hover,
@@ -248,7 +248,7 @@ function toggleAsideGlow(value) {
   aspect-ratio: 1.6;
   overflow: hidden;
   border: 1px solid #dfe1e5;
-  border-radius: 4px;
+  border-radius: var(--ui-radius-sm);
   background: #ffffff;
 
   i {
@@ -447,7 +447,7 @@ function toggleAsideGlow(value) {
   align-items: center;
   gap: 8px;
   padding: 7px 12px;
-  border-radius: 999px;
+  border-radius: var(--ui-radius);
   border: 1px solid var(--el-border-color);
   background: var(--el-bg-color);
   color: var(--el-text-color-regular);

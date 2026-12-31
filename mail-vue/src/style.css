@@ -357,3 +357,25 @@ html.dark .analysis .delete-ratio .normal {
 html.dark .analysis .delete-ratio .deleted {
     color: color-mix(in srgb, var(--el-color-danger) 58%, #ffffff);
 }
+/* 浮层不透明化 + 消息正文遮罩在深色下取消 + Element 圆角跟随自定义圆角 */
+:root {
+    --ui-overlay-bg: #ffffff;
+}
+
+html.dark {
+    --ui-overlay-bg: #1d1e1f;
+    --el-bg-color-overlay: #1d1e1f !important;
+    --message-block-color: rgba(0, 0, 0, 0) !important;
+}
+
+.el-popper.is-pure.el-dropdown__popper,
+.detail-dropdown.el-popper {
+    background-color: var(--ui-overlay-bg) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html:root {
+    --el-border-radius-base: var(--ui-radius-sm);
+    --el-border-radius-small: var(--ui-radius-sm);
+}

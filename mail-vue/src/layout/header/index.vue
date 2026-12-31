@@ -324,7 +324,7 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 
 :deep(.el-popper.is-pure) {
-  border-radius: 6px;
+  border-radius: var(--ui-radius-lg);
 }
 
 .user-details {
@@ -411,7 +411,7 @@ onBeforeUnmount(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
+    border-radius: var(--ui-radius-sm);
   }
 }
 
@@ -610,7 +610,7 @@ onBeforeUnmount(() => {
     .el-button {
       width: 100%;
       height: 30px;
-      border-radius: 6px;
+      border-radius: var(--ui-radius-sm);
       color: var(--el-text-color-primary);
       background: var(--el-fill-color-light);
       border-color: transparent;

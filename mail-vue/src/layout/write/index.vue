@@ -883,7 +883,7 @@ function close() {
     border: 1px solid var(--el-border-color-light);
     transition: var(--el-transition-duration);
     padding: 15px;
-    border-radius: 8px;
+    border-radius: var(--ui-radius-lg);
     display: grid;
     grid-template-rows: auto 1fr;
     overflow: hidden;
@@ -1033,7 +1033,7 @@ function close() {
             font-size: 14px;
             padding: 4px 5px;
             background: var(--light-ill);
-            border-radius: 4px;
+            border-radius: var(--ui-radius-sm);
             .att-filename {
               white-space: nowrap;
               text-overflow: ellipsis;
@@ -1100,7 +1100,7 @@ function close() {
 /* 最近联系人悬停浮层（teleport 到 body，需全局样式） */
 .recent-contacts-popper.el-popover.el-popper {
   padding: 10px;
-  border-radius: 12px;
+  border-radius: var(--ui-radius-lg);
 }
 
 .recent-contacts {
@@ -1123,7 +1123,7 @@ function close() {
   width: 100%;
   padding: 7px 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--ui-radius-sm);
   background: transparent;
   color: var(--el-text-color-regular);
   font-size: 13px;

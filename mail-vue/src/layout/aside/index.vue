@@ -306,7 +306,7 @@ function openCompose() {
 .title {
   margin: 10px 6px;
   height: 45px;
-  border-radius: 6px;
+  border-radius: var(--ui-radius-sm);
   display: flex;
   position: relative;
   font-size: 18px;
@@ -359,7 +359,7 @@ function openCompose() {
   margin-left: 12px;
   margin-bottom: 15px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--ui-radius);
   background: #1890ff;
   color: #ffffff;
   font-family: inherit;
@@ -465,7 +465,7 @@ function openCompose() {
   color: #fff;
   background: transparent;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--ui-radius-sm);
   width: 28px;
   height: 28px;
   padding: 0;
@@ -562,7 +562,7 @@ function openCompose() {
   height: 38px;
   margin: 3px 10px !important;
   padding: 10px 12px !important;
-  border-radius: 10px;
+  border-radius: var(--ui-radius);
   color: rgba(255, 255, 255, 0.72);
   transition: background 0.16s ease, color 0.16s ease;
 }
@@ -602,7 +602,7 @@ function openCompose() {
 
 .compose-bar {
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--ui-radius);
   font-weight: 600;
   letter-spacing: 0.4px;
   overflow: hidden;
@@ -632,7 +632,7 @@ function openCompose() {
   .logo {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
+    border-radius: var(--ui-radius);
     filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
   }
   > div {
@@ -651,7 +651,7 @@ function openCompose() {
 }
 
 .more-toggle {
-  border-radius: 10px;
+  border-radius: var(--ui-radius-sm);
   height: 36px;
   color: rgba(255, 255, 255, 0.55);
 
@@ -753,7 +753,7 @@ function openCompose() {
   height: 34px;
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
+  border-radius: var(--ui-radius);
   background: rgba(255, 255, 255, 0.04);
   color: rgba(255, 255, 255, 0.7);
   cursor: pointer;
