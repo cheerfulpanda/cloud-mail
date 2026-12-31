@@ -306,7 +306,7 @@ async function folderCommand(item, command) {
   }
 }
 
-const logoUrl = `${import.meta.env.BASE_URL}logo.png`
+const logoUrl = computed(() => `${import.meta.env.BASE_URL}${uiStore.dark ? 'logo-dark.png' : 'logo.png'}`)
 const titleUsesDisplayFont = computed(() => !/\p{Script=Han}/u.test(settingStore.settings.title || ''))
 
 function openCompose() {

@@ -212,7 +212,7 @@ import {reloadTurnstileScript} from "@/utils/turnstile-script.js";
 import loading from "@/components/loading/index.vue";
 
 const {t, locale} = useI18n();
-const logoUrl = `${import.meta.env.BASE_URL}logo.png`
+const logoUrl = computed(() => `${import.meta.env.BASE_URL}${uiStore.dark ? 'logo-dark.png' : 'logo.png'}`)
 const showAgreement = ref(false)
 const agreementTarget = ref('login')
 const agreedLogin = ref(false)

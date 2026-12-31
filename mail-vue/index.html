@@ -14,6 +14,30 @@
   <meta name="twitter:description" content="基于 Cloud Mail 项目的电子邮箱网站">
   <title>MailMaster</title>
   <link rel="icon" href="/favicon.png" type="image/png">
+  <script>
+    // 新版本部署后，旧页面引用的文件已不存在时自动整页刷新一次，避免白屏（8 秒内只刷新一次，防止死循环）
+    (function () {
+      var KEY = 'cm-chunk-reload-at';
+      function recover() {
+        try {
+          var last = Number(sessionStorage.getItem(KEY) || 0);
+          if (Date.now() - last < 8000) return;
+          sessionStorage.setItem(KEY, String(Date.now()));
+        } catch (e) {}
+        location.reload();
+      }
+      window.addEventListener('error', function (e) {
+        var t = e.target;
+        if (!t || !t.tagName) return;
+        var url = t.src || t.href || '';
+        if ((t.tagName === 'SCRIPT' || t.tagName === 'LINK') && url.indexOf('/assets/') > -1) recover();
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) {
+        var msg = String((e.reason && e.reason.message) || e.reason || '');
+        if (/dynamically imported module|Importing a module script failed|Loading chunk/i.test(msg)) recover();
+      });
+    })();
+  </script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   <script>
     const uiStoreStr =  localStorage.getItem('ui')
@@ -139,7 +163,8 @@
 <body>
 <div id="loading-first" >
   <div class="loading-icon">
-    <img class="loading-image" src="/logo.png" alt="MailMaster">
+    <img id="loading-logo" class="loading-image" src="/logo.png" alt="MailMaster">
+  <script>if (document.documentElement.classList.contains('dark')) document.getElementById('loading-logo').src = '/logo-dark.png';</script>
     <div class="loading-progress" aria-hidden="true"></div>
   </div>
 </div>
