@@ -49,6 +49,8 @@ const en = {
     themeStyle: 'Theme',
     personalSettings: 'Personal settings',
     collapseSidebar: 'Collapse sidebar',
+    pinSidebar: 'Pin sidebar',
+    unpinSidebar: 'Unpin sidebar',
     expandSidebar: 'Expand sidebar',
     glowSettings: 'Glow',
     glowOverall: 'Overall glow',

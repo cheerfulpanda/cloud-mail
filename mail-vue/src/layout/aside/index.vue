@@ -124,11 +124,19 @@
   </el-scrollbar>
   <div class="aside-foot">
     <button type="button" class="aside-toggle"
-            :title="collapsed ? t('expandSidebar') : t('collapseSidebar')"
-            :aria-label="collapsed ? t('expandSidebar') : t('collapseSidebar')"
+            :title="showRail ? t('expandSidebar') : t('collapseSidebar')"
+            :aria-label="showRail ? t('expandSidebar') : t('collapseSidebar')"
             :aria-expanded="!showRail"
             @click="toggleCollapse">
       <Icon :icon="showRail ? 'cm:arrow-dock-right' : 'cm:arrow-dock-left'" width="19" height="19"/>
+    </button>
+    <button v-if="!showRail" type="button" class="aside-pin"
+            :class="{ 'is-pinned': !collapsed }"
+            :title="collapsed ? t('pinSidebar') : t('unpinSidebar')"
+            :aria-label="collapsed ? t('pinSidebar') : t('unpinSidebar')"
+            :aria-pressed="!collapsed"
+            @click="togglePin">
+      <Icon icon="cm:pin" width="18" height="18"/>
     </button>
   </div>
   </div>
@@ -170,7 +178,7 @@ const {t} = useI18n()
 // 桌面端可收起为图标栏，手机端抽屉里始终保持展开
 const {isMobile: isPhone} = useDevice()
 const collapsed = computed(() => uiStore.asideCollapsed && !isPhone.value)
-// 收起态下鼠标悬停会临时弹出完整侧栏，移到别处自动收回；收起态下点击切换按钮则固定展开。
+// 收起态下鼠标悬停会临时弹出完整侧栏，移到别处自动收回；展开态点击书钉可固定为常开。
 const hoverOpen = ref(false)
 const showRail = computed(() => collapsed.value && !hoverOpen.value)
 function onAsideEnter() {
@@ -181,6 +189,16 @@ function onAsideLeave() {
 }
 function toggleCollapse() {
   if (collapsed.value) {
+    // 仅临时展开预览，不改变固定状态（要定住请点书钉）
+    hoverOpen.value = true
+  } else {
+    uiStore.asideCollapsed = true
+    hoverOpen.value = false
+  }
+}
+function togglePin() {
+  if (collapsed.value) {
+    // 从悬停临时弹出转为固定常开
     hoverOpen.value = false
     uiStore.asideCollapsed = false
   } else {
@@ -742,10 +760,12 @@ function openCompose() {
   flex-shrink: 0;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: 10px 14px 14px;
 }
 
-.aside-toggle {
+.aside-toggle,
+.aside-pin {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -772,6 +792,28 @@ function openCompose() {
   &:focus-visible {
     outline: 2px solid rgba(255, 255, 255, 0.5);
     outline-offset: 2px;
+  }
+}
+
+.aside-pin {
+  .iconify {
+    transition: transform 0.2s ease;
+  }
+
+  &.is-pinned {
+    color: #ffffff;
+    background: color-mix(in srgb, var(--el-color-primary) 42%, transparent);
+    border-color: color-mix(in srgb, var(--el-color-primary) 58%, transparent);
+    box-shadow: 0 6px 16px var(--ui-glow-2);
+
+    .iconify {
+      transform: rotate(-32deg);
+    }
+
+    &:hover {
+      background: color-mix(in srgb, var(--el-color-primary) 52%, transparent);
+      border-color: color-mix(in srgb, var(--el-color-primary) 68%, transparent);
+    }
   }
 }
 

@@ -49,6 +49,8 @@ const zh = {
     themeStyle: '主题样式',
     personalSettings: '个人设置',
     collapseSidebar: '收起侧栏',
+    pinSidebar: '固定侧栏',
+    unpinSidebar: '取消固定',
     expandSidebar: '展开侧栏',
     glowSettings: '光效',
     glowOverall: '整体光效',

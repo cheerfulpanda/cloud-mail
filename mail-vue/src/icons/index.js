@@ -823,3 +823,12 @@ addCollection({
     "sun-line": { "body": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6\"/></g>" }
   }
 })
+
+addCollection({
+  "prefix": "cm",
+  "width": 24,
+  "height": 24,
+  "icons": {
+    "pin": { "body": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.6 3.8h4.8l-.9 5.7 3.4 2.9H7.1l3.4-2.9z\"/><path d=\"M12 12.4v7.2\"/></g>" }
+  }
+})
