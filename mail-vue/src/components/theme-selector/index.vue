@@ -501,7 +501,7 @@ function toggleAsideGlow(value) {
 }
 
 .font-slider {
-  padding: 6px 8px 26px;
+  padding: 6px 10px 40px;
 
   :deep(.el-slider) {
     --el-slider-height: 4px;
@@ -546,10 +546,18 @@ function toggleAsideGlow(value) {
   }
 
   :deep(.el-slider__marks-text) {
-    margin-top: 30px;
+    margin-top: 26px;
     font-size: 13px;
     color: var(--el-text-color-regular);
     white-space: nowrap;
+  }
+
+  :deep(.el-slider__marks-text:first-of-type) {
+    transform: translateX(0);
+  }
+
+  :deep(.el-slider__marks-text:last-of-type) {
+    transform: translateX(-100%);
   }
 }
 
