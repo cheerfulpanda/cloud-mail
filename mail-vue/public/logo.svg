@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cmBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4E8CFF"/>
+      <stop offset="0.55" stop-color="#5B6CFF"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="cmSheen" x1="18" y1="8" x2="46" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="cmShadow" x="10" y="14" width="44" height="38" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#1B1F5A" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#cmBg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#cmSheen)"/>
+  <path d="M14.5 24.5c0-3.04 2.46-5.5 5.5-5.5h24c3.04 0 5.5 2.46 5.5 5.5v17c0 3.04-2.46 5.5-5.5 5.5H20c-3.04 0-5.5-2.46-5.5-5.5v-17Z" fill="#FFFFFF" fill-opacity="0.16" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" filter="url(#cmShadow)"/>
+  <path d="M16.5 25.5 30 35.6a3.2 3.2 0 0 0 4 0L47.5 25.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="47.5" cy="19.5" r="5.2" fill="#FFB84D" stroke="#FFFFFF" stroke-width="2.2"/>
+</svg>

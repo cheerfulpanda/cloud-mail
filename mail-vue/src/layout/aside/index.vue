@@ -6,70 +6,68 @@
         <div>{{settingStore.settings.title}}</div>
       </div>
       <button class="compose-bar" type="button" @click="openCompose">
-        <Icon icon="hugeicons:quill-write-01" width="22" height="22" />
+        <Icon icon="cm:compose" width="21" height="21" />
         <span>{{ $t('compose') }}</span>
       </button>
       <el-menu :collapse="false" text-color="#fff" active-text-color="#fff" style="margin-top: 6px">
         <el-menu-item @click="router.push({name: 'email'})" index="email"
                       :class="route.meta.name === 'email' ? 'choose-item' : ''">
-          <Icon icon="hugeicons:mailbox-01" width="20" height="20" />
+          <Icon icon="cm:inbox" width="20" height="20" />
           <span class="menu-name" style="margin-left: 16px">{{$t('inbox')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'send'})" index="send"
                       :class="route.meta.name === 'send' ? 'choose-item' : ''">
-          <Icon icon="cil:send" width="20" height="20" />
+          <Icon icon="cm:send" width="20" height="20" />
           <span class="menu-name" style="margin-left: 16px">{{$t('sent')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'draft'})" index="draft"
                       :class="route.meta.name === 'draft' ? 'choose-item' : ''">
-          <Icon icon="ep:document" width="19" height="19" />
+          <Icon icon="cm:draft" width="20" height="20" />
           <span class="menu-name" style="margin-left: 17px">{{$t('drafts')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'star'})" index="star"
                       :class="route.meta.name === 'star' ? 'choose-item' : ''">
-          <Icon icon="solar:star-line-duotone" width="20" height="20" />
+          <Icon icon="cm:star" width="20" height="20" />
           <span class="menu-name" style="margin-left: 16px">{{$t('starred')}}</span>
         </el-menu-item>
         <button class="el-menu-item more-toggle" type="button"
                 :aria-expanded="moreOpen" aria-controls="more-menu" @click="moreOpen = !moreOpen">
-          <Icon :icon="moreOpen ? 'akar-icons:triangle-down-fill' : 'akar-icons:triangle-right-fill'"
-                width="16" height="16" aria-hidden="true" />
+          <Icon class="chevron" :class="{ 'is-open': moreOpen }" icon="cm:chevron-down" width="15" height="15" aria-hidden="true" />
           <span class="menu-name">{{ $t(moreOpen ? 'collapse' : 'more') }}</span>
         </button>
         <div id="more-menu" v-show="moreOpen">
           <el-menu-item @click="router.push({name: 'trash'})" index="trash"
                         :class="route.meta.name === 'trash' ? 'choose-item' : ''">
-            <Icon style="margin-left: 2px" icon="uiw:delete" width="17" height="17" />
+            <Icon icon="cm:trash" width="20" height="20" />
             <span class="menu-name" style="margin-left: 17px">{{$t('trash')}}</span>
           </el-menu-item>
           <el-menu-item @click="router.push({name: 'setting'})" index="setting"
                         :class="route.meta.name === 'setting' ? 'choose-item' : ''">
-            <Icon icon="fluent:settings-48-regular" width="20" height="20" />
+            <Icon icon="cm:settings" width="20" height="20" />
             <span class="menu-name" style="margin-left: 16px">{{$t('settings')}}</span>
           </el-menu-item>
         </div>
         <div class="folder-row folder-heading">
           <button class="el-menu-item more-toggle" type="button" :aria-expanded="foldersOpen"
                   aria-controls="folder-menu" @click="foldersOpen = !foldersOpen">
-            <Icon :icon="foldersOpen ? 'akar-icons:triangle-down-fill' : 'akar-icons:triangle-right-fill'"
-                  width="16" height="16" aria-hidden="true" />
+            <Icon class="chevron" :class="{ 'is-open': foldersOpen }" icon="cm:chevron-down" width="15" height="15" aria-hidden="true" />
             <span class="menu-name">{{ $t('folders') }}</span>
           </button>
           <button class="folder-action" type="button" :aria-label="$t('newFolder')" :title="$t('newFolder')"
                   :disabled="busy" @click="uiStore.openFolderEditor()">
-            <Icon icon="ion:add-outline" width="21" height="21" />
+            <Icon icon="cm:folder-plus" width="19" height="19" />
           </button>
         </div>
         <div id="folder-menu" v-show="foldersOpen">
           <div v-for="(item, index) in emailStore.folders" :key="item.folderId" class="folder-row">
             <el-menu-item :index="'folder-' + item.folderId" :class="{'choose-item': currentId === item.folderId}"
                           @click="router.push(folderRoute(item.name))">
-              <Icon icon="ion:folder-outline" width="19" height="19" />
+              <Icon icon="cm:folder" width="19" height="19" />
               <span class="menu-name folder-name">{{ item.name }}</span>
             </el-menu-item>
             <el-dropdown trigger="click" placement="bottom-end" @command="folderCommand(item, $event)">
               <button type="button" class="folder-action" :disabled="busy" :aria-label="$t('folderActions', {name: item.name})">
-                <Icon icon="ion:ellipsis-horizontal" width="18" height="18" />
+                <Icon icon="cm:more" width="18" height="18" />
               </button>
               <template #dropdown>
                 <el-dropdown-menu>
@@ -89,32 +87,32 @@
         </div>
         <el-menu-item @click="router.push({name: 'analysis'})" index="analysis" v-perm="'analysis:query'"
                       :class="route.meta.name === 'analysis' ? 'choose-item' : ''">
-          <Icon icon="fluent:data-pie-20-regular" width="24" height="24" />
+          <Icon icon="cm:chart" width="20" height="20" />
           <span class="menu-name" style="margin-left: 13px">{{$t('analytics')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'user'})" index="setting" v-perm="'user:query'"
                       :class="route.meta.name === 'user' ? 'choose-item' : ''">
-          <Icon icon="si:user-alt-2-line" width="20" height="20" />
+          <Icon icon="cm:users" width="20" height="20" />
           <span class="menu-name" style="margin-left: 16px">{{$t('allUsers')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'all-email'})" index="all-email" v-perm="'all-email:query'"
                       :class="route.meta.name === 'all-email' ? 'choose-item' : ''">
-          <Icon icon="fluent:mail-list-28-regular" width="22" height="22" />
+          <Icon icon="cm:mail" width="20" height="20" />
           <span class="menu-name" style="margin-left: 15px">{{$t('allMail')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'role'})" index="setting" v-perm="'role:query'"
                       :class="route.meta.name === 'role' ? 'choose-item' : ''">
-          <Icon icon="fluent:lock-closed-16-regular" width="22" height="22" />
+          <Icon icon="cm:shield" width="20" height="20" />
           <span class="menu-name" style="margin-left: 15px">{{$t('permissions')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'reg-key'})" index="reg-key" v-perm="'reg-key:query'"
                       :class="route.meta.name === 'reg-key' ? 'choose-item' : ''">
-          <Icon icon="fluent:fingerprint-20-filled" width="22" height="22" />
+          <Icon icon="cm:key" width="20" height="20" />
           <span class="menu-name" style="margin-left: 15px">{{$t('inviteCode')}}</span>
         </el-menu-item>
         <el-menu-item @click="router.push({name: 'sys-setting'})" index="sys-setting" v-perm="'setting:query'"
                       :class="route.meta.name === 'sys-setting' ? 'choose-item' : ''">
-          <Icon icon="eos-icons:system-ok-outlined" width="18" height="18" style="margin-left: 2px" />
+          <Icon icon="cm:sliders" width="20" height="20" />
           <span class="menu-name" style="margin-left: 17px">{{$t('SystemSettings')}}</span>
         </el-menu-item>
       </el-menu>
@@ -248,7 +246,7 @@ async function folderCommand(item, command) {
   }
 }
 
-const logoUrl = `${import.meta.env.BASE_URL}mail.png`
+const logoUrl = `${import.meta.env.BASE_URL}logo.svg`
 const titleUsesDisplayFont = computed(() => !/\p{Script=Han}/u.test(settingStore.settings.title || ''))
 
 function openCompose() {
@@ -507,5 +505,137 @@ function openCompose() {
 
 .scroll {
 
+}
+</style>
+
+<style lang="scss" scoped>
+/* ===== 视觉升级：侧边栏 ===== */
+.scroll :deep(.el-scrollbar__wrap--hidden-default) {
+  background:
+    radial-gradient(140% 55% at 0% 0%, color-mix(in srgb, var(--el-color-primary) 30%, transparent), transparent 62%),
+    radial-gradient(90% 45% at 100% 100%, rgba(124, 92, 255, 0.22), transparent 60%),
+    linear-gradient(180deg, #161a2e 0%, #131728 58%, #0e1120 100%) !important;
+}
+
+.scroll :deep(.el-menu),
+.scroll :deep(.el-menu-item) {
+  background: transparent !important;
+}
+
+.scroll :deep(.el-menu-item) {
+  position: relative;
+  height: 38px;
+  margin: 3px 10px !important;
+  padding: 10px 12px !important;
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.72);
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.scroll :deep(.el-menu-item .iconify) {
+  opacity: 0.88;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.scroll :deep(.el-menu-item:hover) {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #fff;
+}
+
+.scroll :deep(.el-menu-item:hover .iconify) {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.scroll :deep(.el-menu-item.choose-item) {
+  color: #fff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--el-color-primary) 80%, #0b1020), color-mix(in srgb, var(--el-color-primary) 42%, transparent)) !important;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--el-color-primary) 34%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.scroll :deep(.el-menu-item.choose-item)::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+}
+
+.compose-bar {
+  height: 44px;
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  background: linear-gradient(135deg, var(--el-color-primary-light-3), var(--el-color-primary) 45%, var(--el-color-primary-dark-2));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--el-color-primary) 38%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+
+  &:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, var(--el-color-primary-light-3), var(--el-color-primary) 45%, var(--el-color-primary-dark-2));
+    box-shadow: 0 14px 28px color-mix(in srgb, var(--el-color-primary) 44%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.985);
+  }
+}
+
+.title {
+  .logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+  }
+  > div {
+    font-weight: 650;
+    letter-spacing: 0.2px;
+  }
+}
+
+.chevron {
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+
+  &.is-open {
+    transform: rotate(180deg);
+  }
+}
+
+.more-toggle {
+  border-radius: 10px;
+  height: 36px;
+  color: rgba(255, 255, 255, 0.55);
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.85);
+  }
+}
+
+.manage-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding-left: 18px;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    margin-right: 16px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent);
+  }
 }
 </style>

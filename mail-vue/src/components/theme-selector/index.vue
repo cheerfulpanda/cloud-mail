@@ -1,33 +1,106 @@
 <template>
-  <div class="theme-options" role="radiogroup" :aria-label="t('themeStyle')">
-    <label
-      v-for="option in themeOptions"
-      :key="option.label"
-      class="theme-card"
-      :class="{ 'is-selected': uiStore.dark === option.dark }"
-    >
-      <span class="theme-preview" :class="{ 'preview-dark': option.dark }" aria-hidden="true">
-        <span class="preview-sidebar"><i/><i/><i/></span>
-        <span class="preview-main"><i/><i/><i/></span>
-      </span>
-      <span class="theme-caption">
-        <span>{{ t(option.label) }}</span>
-        <input
-          type="radio"
-          :name="groupName"
-          :value="option.dark"
-          :checked="uiStore.dark === option.dark"
-          @change="changeDark(option.dark)"
-        >
-      </span>
-    </label>
+  <div class="theme-panel">
+    <div class="theme-options" role="radiogroup" :aria-label="t('themeStyle')">
+      <label
+        v-for="option in themeOptions"
+        :key="option.label"
+        class="theme-card"
+        :class="{ 'is-selected': uiStore.dark === option.dark }"
+      >
+        <span class="theme-preview" :class="{ 'preview-dark': option.dark }" aria-hidden="true">
+          <span class="preview-sidebar"><i/><i/><i/></span>
+          <span class="preview-main"><i/><i/><i/></span>
+        </span>
+        <span class="theme-caption">
+          <span>{{ t(option.label) }}</span>
+          <input
+            type="radio"
+            :name="groupName"
+            :value="option.dark"
+            :checked="uiStore.dark === option.dark"
+            @change="changeDark(option.dark)"
+          >
+        </span>
+      </label>
+    </div>
+
+    <div class="custom-style">
+      <div class="custom-head">
+        <span class="custom-title">{{ t('customStyle') }}</span>
+        <span class="custom-desc">{{ t('customStyleDesc') }}</span>
+      </div>
+
+      <div class="custom-row">
+        <div class="custom-label">{{ t('accentColor') }}</div>
+        <div class="accent-picker" role="radiogroup" :aria-label="t('accentColor')">
+          <button
+            v-for="preset in accentPresets"
+            :key="preset.key"
+            type="button"
+            class="accent-dot"
+            :class="{ 'is-active': normalizedAccent === preset.color }"
+            :style="{ '--dot-color': preset.color }"
+            :aria-label="preset.key"
+            :aria-checked="normalizedAccent === preset.color"
+            role="radio"
+            @click="selectAccent(preset.color)"
+          >
+            <Icon v-if="normalizedAccent === preset.color" icon="cm:check" width="15" height="15"/>
+          </button>
+          <label class="accent-custom" :class="{ 'is-active': isCustomAccent }" :title="t('customAccent')">
+            <input
+              type="color"
+              :value="normalizedAccent"
+              :aria-label="t('customAccent')"
+              @input="selectAccent($event.target.value)"
+            >
+            <Icon icon="cm:sparkle" width="16" height="16"/>
+          </label>
+        </div>
+      </div>
+
+      <div class="custom-row">
+        <div class="custom-label">{{ t('cornerRadius') }}</div>
+        <div class="radius-picker" role="radiogroup" :aria-label="t('cornerRadius')">
+          <button
+            v-for="option in radiusOptions"
+            :key="option.key"
+            type="button"
+            class="radius-option"
+            :class="{ 'is-active': normalizedRadius === option.value }"
+            role="radio"
+            :aria-checked="normalizedRadius === option.value"
+            :style="{ '--radius-demo': option.value + 'px' }"
+            @click="selectRadius(option.value)"
+          >
+            <span class="radius-demo" aria-hidden="true"></span>
+            <span>{{ t(option.label) }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="custom-preview" aria-hidden="true">
+        <span class="preview-bubble me">{{ t('customPreviewMe') }}</span>
+        <span class="preview-bubble other">{{ t('customPreviewOther') }}</span>
+        <span class="preview-action">{{ t('customPreviewAction') }}</span>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import {useId} from 'vue'
+import {computed, useId} from 'vue'
 import {useI18n} from 'vue-i18n'
+import {Icon} from '@iconify/vue'
 import {useUiStore} from '@/store/ui.js'
+import {
+  ACCENT_PRESETS,
+  normalizeAccent,
+  normalizeRadius,
+  RADIUS_OPTIONS,
+  applyAccent,
+  applyRadius
+} from '@/utils/theme.js'
 
 const {t} = useI18n()
 const uiStore = useUiStore()
@@ -37,6 +110,17 @@ const themeOptions = [
   {label: 'darkTheme', dark: true},
 ]
 
+const accentPresets = ACCENT_PRESETS
+const radiusOptions = [
+  {key: 'sharp', value: RADIUS_OPTIONS[0].value, label: 'radiusSharp'},
+  {key: 'standard', value: RADIUS_OPTIONS[1].value, label: 'radiusStandard'},
+  {key: 'soft', value: RADIUS_OPTIONS[2].value, label: 'radiusSoft'},
+]
+
+const normalizedAccent = computed(() => normalizeAccent(uiStore.accentColor))
+const normalizedRadius = computed(() => normalizeRadius(uiStore.radius))
+const isCustomAccent = computed(() => !ACCENT_PRESETS.some(p => p.color === normalizedAccent.value))
+
 function changeDark(nextIsDark) {
   if (nextIsDark === uiStore.dark) return
 
@@ -45,13 +129,33 @@ function changeDark(nextIsDark) {
   const isMobile = !window.matchMedia("(pointer: fine) and (hover: hover)").matches
   document.getElementById('theme-color-meta')?.setAttribute(
     'content',
-    nextIsDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#191A23' : '#F1F1F1')
+    nextIsDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#F1F1F1' : '#F1F1F1')
   )
   uiStore.dark = nextIsDark
+}
+
+function selectAccent(color) {
+  const value = normalizeAccent(color)
+  uiStore.accentColor = value
+  applyAccent(value)
+}
+
+function selectRadius(value) {
+  const radius = normalizeRadius(value)
+  uiStore.radius = radius
+  applyRadius(radius)
 }
 </script>
 
 <style scoped lang="scss">
+.theme-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 460px;
+}
+
 .theme-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 180px));
@@ -106,7 +210,7 @@ function changeDark(nextIsDark) {
     background: #f0f1f3;
 
     i:first-child {
-      background: #91caff;
+      background: var(--el-color-primary-light-5);
     }
   }
 
@@ -134,7 +238,7 @@ function changeDark(nextIsDark) {
       background: #303236;
 
       i:first-child {
-        background: #409eff;
+        background: var(--el-color-primary);
       }
     }
   }
@@ -155,6 +259,178 @@ function changeDark(nextIsDark) {
     margin: 0;
     accent-color: var(--el-color-primary);
     cursor: pointer;
+  }
+}
+
+.custom-style {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: var(--ui-radius-lg);
+  border: 1px solid var(--el-border-color-lighter);
+  background: linear-gradient(160deg, var(--el-fill-color-lighter), var(--el-bg-color));
+}
+
+.custom-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .custom-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+  }
+
+  .custom-desc {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+}
+
+.custom-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.custom-label {
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+}
+
+.accent-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.accent-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--dot-color);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px) scale(1.06);
+  }
+
+  &.is-active {
+    box-shadow: 0 0 0 2px var(--el-bg-color), 0 0 0 4px var(--dot-color);
+  }
+}
+
+.accent-custom {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px dashed var(--el-border-color);
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  background: var(--el-bg-color);
+
+  &.is-active {
+    border-style: solid;
+    border-color: var(--el-color-primary);
+    color: var(--el-color-primary);
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
+.radius-picker {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.radius-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--el-border-color);
+  background: var(--el-bg-color);
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  .radius-demo {
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-demo);
+    border: 2px solid currentColor;
+    background: var(--ui-accent-soft);
+  }
+
+  &:hover {
+    border-color: var(--el-color-primary-light-5);
+  }
+
+  &.is-active {
+    color: var(--el-color-primary);
+    border-color: var(--el-color-primary);
+    background: var(--ui-accent-soft);
+  }
+}
+
+.custom-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+
+  .preview-bubble {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--el-text-color-primary);
+    background: var(--el-bg-color);
+    border: 1px solid var(--el-border-color-lighter);
+    border-radius: var(--ui-radius);
+    box-shadow: var(--ui-shadow-sm);
+  }
+
+  .preview-bubble.me {
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-dark-2));
+  }
+
+  .preview-action {
+    margin-left: auto;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    border-radius: var(--ui-radius-sm);
+    background: var(--el-color-primary);
+    box-shadow: 0 6px 16px var(--ui-accent-ring);
   }
 }
 </style>

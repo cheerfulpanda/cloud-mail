@@ -199,3 +199,58 @@ button, input, select, textarea {
 .el-input {
     --el-input-text-color: var(--el-text-color-primary) !important;
 }
+
+/* ============ 视觉系统：自定义风格与设备适配 ============ */
+:root {
+    --ui-radius: 10px;
+    --ui-radius-sm: 6px;
+    --ui-radius-lg: 16px;
+    --ui-accent: var(--el-color-primary);
+    --ui-accent-soft: color-mix(in srgb, var(--el-color-primary) 14%, transparent);
+    --ui-accent-ring: color-mix(in srgb, var(--el-color-primary) 35%, transparent);
+    --ui-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.08);
+    --ui-shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
+    --ui-tab-h: 60px;
+    --ui-surface-glass: color-mix(in srgb, var(--el-bg-color) 82%, transparent);
+}
+
+.dark {
+    --ui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
+    --ui-shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* 手机端：为底部导航让出空间，并关闭悬停类交互的视觉残留 */
+html[data-device="mobile"] .layout.has-tab > .main-container .el-main {
+    box-sizing: border-box;
+    padding-bottom: calc(var(--ui-tab-h) + env(safe-area-inset-bottom, 0px));
+}
+
+html[data-device="mobile"] ::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+/* 统一按钮/输入框圆角，跟随自定义风格变化 */
+.el-button {
+    border-radius: var(--ui-radius-sm);
+}
+
+.el-input__wrapper,
+.el-textarea__inner {
+    border-radius: var(--ui-radius-sm);
+}
+
+.el-dialog {
+    border-radius: var(--ui-radius-lg);
+}
+
+/* 手机端使用更大的触摸反馈 */
+html[data-device="mobile"] .el-button {
+    min-height: 38px;
+}

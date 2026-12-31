@@ -1,5 +1,5 @@
 <template>
-  <el-container class="layout">
+  <el-container class="layout" :class="[isMobile ? 'layout-mobile' : 'layout-pc', { 'has-tab': phone && route.name !== 'content' }]">
     <el-aside
         class="aside"
         :class="uiStore.asideShow ? 'aside-show' : 'el-aside-hide'">
@@ -18,6 +18,7 @@
       </el-main>
     </el-container>
   </el-container>
+  <MobileTab v-if="phone && route.name !== 'content'" />
   <writer ref="writerRef" />
 </template>
 
@@ -25,17 +26,27 @@
 import Aside from '@/layout/aside/index.vue'
 import Header from '@/layout/header/index.vue'
 import Main from '@/layout/main/index.vue'
+import MobileTab from '@/layout/mobile-tab/index.vue'
 import { ref, onMounted, watch } from 'vue'
+import {useRoute} from 'vue-router'
 import {useMediaQuery} from '@vueuse/core'
 import {useUiStore} from "@/store/ui.js";
+import {useDevice} from "@/composables/useDevice.js";
 import writer from '@/layout/write/index.vue'
 
 const uiStore = useUiStore();
+const route = useRoute()
 const writerRef = ref({})
 const isMobile = useMediaQuery('(max-width: 1024px)')
+// 设备识别：手机端走独立的底部导航与阅读操作条
+const {isMobile: phone} = useDevice()
 watch(isMobile, mobile => {
   uiStore.asideShow = !mobile
 }, {immediate: true})
+// 手机端切换页面后自动收起侧边抽屉，避免遮挡内容。
+watch(() => route.fullPath, () => {
+  if (phone.value) uiStore.asideShow = false
+})
 
 onMounted(() => {
   uiStore.writerRef = writerRef
@@ -122,5 +133,15 @@ onMounted(() => {
   display: flex;
   pointer-events: none;
   opacity: 0;
+}
+</style>
+
+<style lang="scss" scoped>
+/* ===== 视觉升级：顶栏毛玻璃 ===== */
+.el-header {
+  background: color-mix(in srgb, var(--el-bg-color) 86%, transparent);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 </style>

@@ -4,18 +4,6 @@
       <hanburger @click="changeAside"></hanburger>
       <span class="breadcrumb-item">{{ currentFolder?.name || $t(route.meta.title) }}</span>
     </div>
-    <div class="writer-box">
-      <el-button
-        class="writer"
-        size="default"
-        :aria-label="$t('compose')"
-        @click="openSend"
-      >
-        <el-icon :size="23">
-          <Icon icon="hugeicons:quill-write-01"/>
-        </el-icon>
-      </el-button>
-    </div>
     <email-search
       v-if="showInboxSearch"
       :store="emailStore"
@@ -120,7 +108,6 @@ import allEmailSearch from '@/components/all-email-search/index.vue'
 import {useEmailStore} from '@/store/email.js'
 import {folderRoute, useCurrentFolder} from '@/composables/useCurrentFolder.js'
 import {useSendStore} from '@/store/send.js'
-
 const {t} = useI18n();
 const route = useRoute();
 const settingStore = useSettingStore();
@@ -256,10 +243,6 @@ async function copyEmail(email) {
 function changeLang(lang) {
   setExtend(lang === 'en' ? 'en' : 'zh-cn')
   settingStore.lang = lang
-}
-
-function openSend() {
-  uiStore.writerRef.open()
 }
 
 function changeAside() {
@@ -586,5 +569,21 @@ onBeforeUnmount(() => {
 
 .el-tooltip__trigger:first-child:focus-visible {
   outline: unset;
+}
+</style>
+
+<style lang="scss" scoped>
+/* ===== 视觉升级：顶栏标题 ===== */
+.breadcrumb-item {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--el-text-color-primary);
+}
+
+@media (max-width: 767px) {
+  .breadcrumb-item {
+    font-size: 17px;
+  }
 }
 </style>

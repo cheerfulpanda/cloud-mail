@@ -13,7 +13,10 @@
     <div v-else :style="background"></div>
     <div class="form-wrapper">
       <div class="container">
-        <span class="form-title">{{ settingStore.settings.title }}</span>
+        <div class="brand-row">
+          <img class="brand-logo" :src="logoUrl" alt="" />
+          <span class="form-title">{{ settingStore.settings.title }}</span>
+        </div>
         <span class="form-desc" v-if="show === 'login'">{{ $t('loginTitle') }}</span>
         <span class="form-desc" v-else>{{ $t('regTitle') }}</span>
         <div v-show="show === 'login'">
@@ -183,6 +186,7 @@ import {reloadTurnstileScript} from "@/utils/turnstile-script.js";
 import loading from "@/components/loading/index.vue";
 
 const {t} = useI18n();
+const logoUrl = `${import.meta.env.BASE_URL}logo.svg`
 const uiStore = useUiStore();
 const settingStore = useSettingStore();
 const route = useRoute();
@@ -1029,4 +1033,56 @@ function submitRegister() {
   top: -90px;
 }
 
+</style>
+
+<style lang="scss" scoped>
+/* ===== 视觉升级：登录页品牌区与主按钮 ===== */
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+
+  .brand-logo {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    box-shadow: 0 10px 22px color-mix(in srgb, var(--el-color-primary) 32%, transparent);
+  }
+
+  .form-title {
+    font-size: 24px !important;
+    letter-spacing: 0.3px;
+    line-height: 1.2;
+  }
+}
+
+.container {
+  .btn.el-button--primary {
+    height: 40px;
+    border: 0;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    border-radius: var(--ui-radius-sm, 8px);
+    background: linear-gradient(135deg, var(--el-color-primary-light-3), var(--el-color-primary) 45%, var(--el-color-primary-dark-2));
+    box-shadow: 0 10px 22px color-mix(in srgb, var(--el-color-primary) 30%, transparent);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+
+    &:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px color-mix(in srgb, var(--el-color-primary) 36%, transparent);
+    }
+
+    &:active {
+      transform: translateY(0) scale(0.99);
+    }
+  }
+
+  .form-desc {
+    font-size: 13px;
+    letter-spacing: 0.2px;
+  }
+}
 </style>

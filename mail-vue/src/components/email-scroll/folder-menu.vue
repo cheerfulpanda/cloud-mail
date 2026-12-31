@@ -14,7 +14,7 @@
           <ul role="group" :aria-label="$t('folders')">
             <el-dropdown-item v-for="folder in folders" :key="folder.folderId" :command="folder.folderId"
                               :disabled="folder.folderId === currentId">
-              <Icon icon="ion:folder-outline" width="19" height="19" />
+              <Icon icon="cm:folder" width="19" height="19" />
               <span class="folder-label">{{ folder.name }}</span>
             </el-dropdown-item>
           </ul>
@@ -24,7 +24,7 @@
           <span class="folder-label">{{ $t('removeFromFolder') }}</span>
         </el-dropdown-item>
         <el-dropdown-item command="create" :divided="!currentId && folders.length > 0">
-          <Icon icon="ion:add-outline" width="19" height="19" />
+          <Icon icon="cm:folder-plus" width="19" height="19" />
           <span class="folder-label">{{ $t('createFolder') }}</span>
         </el-dropdown-item>
       </el-dropdown-menu>

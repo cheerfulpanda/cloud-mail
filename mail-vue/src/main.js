@@ -12,7 +12,17 @@ import 'nprogress/nprogress.css';
 import perm from "@/perm/perm.js";
 const pinia = createPinia().use(piniaPersistedState)
 import i18n from "@/i18n/index.js";
+import {initDevice} from "@/composables/useDevice.js";
+import {applyCustomTheme} from "@/utils/theme.js";
+import {useUiStore} from "@/store/ui.js";
+initDevice()
 const app = createApp(App).use(pinia)
+// 自定义风格在挂载前就生效，避免首屏闪烁。
+const uiStore = useUiStore()
+applyCustomTheme({accent: uiStore.accentColor, radius: uiStore.radius})
+watch(() => [uiStore.accentColor, uiStore.radius], ([accent, radius]) => {
+  applyCustomTheme({accent, radius})
+}, {flush: 'sync'})
 await init()
 watch(() => useAccountStore().currentAccountId, () => useEmailStore().clearDetails(), {flush: 'sync'})
 app.use(router).use(i18n).directive('perm',perm)

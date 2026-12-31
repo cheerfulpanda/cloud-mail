@@ -290,6 +290,7 @@ import {EmailUnreadEnum} from "@/enums/email-enum.js";
 import {hasPerm} from '@/perm/perm.js'
 import { UseVirtualList } from '@vueuse/components'
 import { useEventListener, useScroll } from '@vueuse/core'
+import {useDevice} from '@/composables/useDevice.js'
 
 const props = defineProps({
   folderId: {type: Number, default: 0},
@@ -403,6 +404,8 @@ let reqLock = false
 const changesDuringQuery = new Map()
 let refreshPending = false
 let isMobile = ref(innerWidth < 1367)
+// 设备识别：手机端不响应右键菜单（长按），改用触摸操作
+const {isMobile: isPhone} = useDevice()
 let skeletonRows = 0
 const timePaddingRight = ref('');
 const keyCount = ref(0);
@@ -615,7 +618,7 @@ function visibleChange(e) {
 
 const handleContextmenu = (event, email) => {
 
-  if (props.type === 'draft') {
+  if (props.type === 'draft' || isPhone.value) {
     return
   }
 

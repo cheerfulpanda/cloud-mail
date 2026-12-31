@@ -15,6 +15,9 @@ export const useUiStore = defineStore('ui', {
         previewData: {},
         key: 0,
         dark: false,
+        // 自定义风格：主色调与界面圆角
+        accentColor: '#1890ff',
+        radius: 10,
         asideCount: {
             email: 0,
             send: 0,
@@ -34,6 +37,6 @@ export const useUiStore = defineStore('ui', {
         }
     },
     persist: {
-        pick: ['accountShow', 'dark', 'moreOpen', 'foldersOpen'],
+        pick: ['accountShow', 'dark', 'moreOpen', 'foldersOpen', 'accentColor', 'radius'],
     },
 })

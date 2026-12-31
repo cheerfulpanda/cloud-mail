@@ -1,9 +1,9 @@
 <template>
-  <div v-if="email" class="box">
-    <div class="header-actions">
-      <Icon class="icon" icon="material-symbols-light:arrow-back-ios-new" width="20" height="20" @click="handleBack"/>
+  <div v-if="email" class="box" :class="{ 'mobile-reader': isMobile }" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
+    <div v-if="!isMobile" class="header-actions">
+      <Icon class="icon" icon="cm:back" width="20" height="20" @click="handleBack"/>
       <ActionTip v-if="hasPerm('email:delete')" :label="t(emailStore.contentData.delType === 'trash' ? 'deletePermanently' : 'delete')">
-        <Icon class="icon" icon="uiw:delete" width="16" height="16" @click="handleDelete"/>
+        <Icon class="icon" icon="cm:trash" width="18" height="18" @click="handleDelete"/>
       </ActionTip>
       <ActionTip v-if="summary && emailStore.contentData.showStar" :label="t(summary.isStar ? 'unstar' : 'star')">
         <span class="star">
@@ -12,10 +12,10 @@
         </span>
       </ActionTip>
       <ActionTip v-if="emailStore.contentData.showReply" :label="t('reply')">
-        <Icon class="icon" @click="openReply" icon="fluent-mdl2:reply" width="19" height="19" />
+        <Icon class="icon" @click="openReply" icon="cm:reply" width="19" height="19" />
       </ActionTip>
       <ActionTip v-if="emailStore.contentData.showReply" :label="t('forward')">
-        <Icon class="icon" @click="openForward" icon="iconoir:arrow-up-right" width="20" height="20" />
+        <Icon class="icon" @click="openForward" icon="cm:forward" width="19" height="19" />
       </ActionTip>
       <folder-menu v-if="canMove" :folders="emailStore.folders" :current-id="currentFolder(email)"
                    :moving="moving" @move="handleMove" />
@@ -94,6 +94,32 @@
         </div>
       </div>
     </el-scrollbar>
+    <div v-if="isMobile" class="mobile-reader-bar">
+      <button type="button" class="bar-btn" @click="handleBack">
+        <Icon icon="cm:back" width="20" height="20"/>
+        <span>{{ $t('back') }}</span>
+      </button>
+      <button v-if="emailStore.contentData.showReply" type="button" class="bar-btn bar-primary" @click="openReply">
+        <Icon icon="cm:reply" width="20" height="20"/>
+        <span>{{ $t('reply') }}</span>
+      </button>
+      <button v-if="emailStore.contentData.showReply" type="button" class="bar-btn" @click="openForward">
+        <Icon icon="cm:forward" width="20" height="20"/>
+        <span>{{ $t('forward') }}</span>
+      </button>
+      <button v-if="summary && emailStore.contentData.showStar" type="button" class="bar-btn" @click="changeStar">
+        <Icon icon="cm:star" width="20" height="20" :class="{ 'is-on': summary.isStar }"/>
+        <span>{{ summary.isStar ? $t('unstar') : $t('star') }}</span>
+      </button>
+      <button v-if="emailStore.contentData.delType === 'trash'" type="button" class="bar-btn" @click="handleRestore">
+        <Icon icon="carbon:reset-alt" width="19" height="19"/>
+        <span>{{ $t('restore') }}</span>
+      </button>
+      <button v-if="hasPerm('email:delete')" type="button" class="bar-btn bar-danger" @click="handleDelete">
+        <Icon icon="cm:trash" width="19" height="19"/>
+        <span>{{ $t('delete') }}</span>
+      </button>
+    </div>
     <el-image-viewer
         v-if="showPreview"
         :url-list="srcList"
@@ -127,10 +153,13 @@ import {allEmailDelete} from "@/request/all-email.js";
 import {useUiStore} from "@/store/ui.js";
 import {useI18n} from "vue-i18n";
 import {EmailUnreadEnum} from "@/enums/email-enum.js";
+import {useDevice} from "@/composables/useDevice.js";
 const { t } = useI18n()
 
 const uiStore = useUiStore();
 const settingStore = useSettingStore();
+// 手机端：单独一套阅读操作逻辑（底部操作栏 + 右滑返回），PC 端保留顶部工具栏与 Esc 返回。
+const {isMobile} = useDevice();
 const accountStore = useAccountStore();
 const emailStore = useEmailStore();
 const router = useRouter()
@@ -248,8 +277,31 @@ onUnmounted(() => {
   senderResizeObserver?.disconnect()
 })
 
+// 手机端右滑返回：从屏幕左边缘 56px 内起手、水平位移超过 72px 且以横向为主。
+let touchStartX = 0;
+let touchStartY = 0;
+let touchTracking = false;
+
+function onTouchStart(event) {
+  if (!isMobile.value || event.touches.length !== 1) return;
+  const touch = event.touches[0];
+  touchStartX = touch.clientX;
+  touchStartY = touch.clientY;
+  touchTracking = touchStartX <= 56;
+}
+
+function onTouchEnd(event) {
+  if (!touchTracking || !isMobile.value) return;
+  touchTracking = false;
+  const touch = event.changedTouches?.[0];
+  if (!touch) return;
+  const dx = touch.clientX - touchStartX;
+  const dy = Math.abs(touch.clientY - touchStartY);
+  if (dx > 72 && dx > dy * 1.6) handleBack();
+}
+
 function handleKeyDown(event) {
-  if (event.key !== 'Escape') return;
+  if (event.key !== 'Escape' || isMobile.value) return;
   if (showPreview.value) return;
   if (document.querySelector('.el-message-box')) return;
   const writeBox = document.querySelector('.write-box');
@@ -342,6 +394,81 @@ function handleDelete() {
 .box {
   height: 100%;
   overflow: hidden;
+}
+
+/* 手机端阅读模式：隐藏顶部工具栏，使用底部操作条并保留整屏滚动 */
+.box.mobile-reader {
+  display: flex;
+  flex-direction: column;
+  background: var(--el-bg-color);
+}
+
+.box.mobile-reader .scrollbar {
+  order: 1;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.box.mobile-reader .container {
+  padding-top: 14px;
+}
+
+.mobile-reader-bar {
+  order: 2;
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  overflow-x: auto;
+  background: color-mix(in srgb, var(--el-bg-color) 92%, transparent);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  border-top: 1px solid var(--el-border-color-lighter);
+  box-shadow: 0 -8px 22px rgba(15, 23, 42, 0.08);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bar-btn {
+    flex: 1 0 auto;
+    min-width: 58px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--el-text-color-regular);
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+
+    &:active {
+      transform: scale(0.95);
+      background: var(--el-fill-color);
+    }
+
+    .iconify.is-on {
+      color: #f5a623;
+      fill: currentColor;
+    }
+  }
+
+  .bar-primary {
+    color: var(--el-color-primary);
+    background: var(--ui-accent-soft);
+  }
+
+  .bar-danger {
+    color: var(--el-color-danger);
+  }
 }
 
 .header-actions {
