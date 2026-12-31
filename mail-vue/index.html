@@ -13,7 +13,9 @@
     let isDark = false
     if (uiStoreStr) {
       const uiStore =  JSON.parse(uiStoreStr)
-      isDark = uiStore.dark
+      isDark = uiStore.themeMode === 'system'
+        ? window.matchMedia('(prefers-color-scheme: dark)').matches
+        : !!uiStore.dark
       const root = document.documentElement
       root.setAttribute('class', isDark ? 'dark' : '');
     }

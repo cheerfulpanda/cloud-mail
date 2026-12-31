@@ -11,7 +11,10 @@ import {VitePWA} from 'vite-plugin-pwa';
 const fontScalePlugin = () => ({
     postcssPlugin: 'cm-font-scale',
     Declaration(decl) {
-        if (decl.prop !== 'font-size') return
+        // font-size 声明，以及 --el-font-size-* / --el-menu-item-font-size 这类字号变量
+        const isFontProp = decl.prop === 'font-size'
+        const isFontVar = decl.prop.startsWith('--') && /font-size/i.test(decl.prop)
+        if (!isFontProp && !isFontVar) return
         const value = String(decl.value || '').trim()
         const matched = /^(\d+(?:\.\d+)?)px$/.exec(value)
         if (!matched) return

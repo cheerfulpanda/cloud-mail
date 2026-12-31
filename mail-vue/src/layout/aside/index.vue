@@ -1,5 +1,8 @@
 <template>
-  <div class="aside-root" :class="{ 'is-collapsed': collapsed }">
+  <div class="aside-root"
+       :class="{ 'is-collapsed': showRail, 'is-hovered': collapsed && hoverOpen }"
+       @mouseenter="onAsideEnter"
+       @mouseleave="onAsideLeave">
   <el-scrollbar class="scroll">
     <div>
       <div class="title" :class="{ 'title-display': titleUsesDisplayFont }">
@@ -123,9 +126,9 @@
     <button type="button" class="aside-toggle"
             :title="collapsed ? t('expandSidebar') : t('collapseSidebar')"
             :aria-label="collapsed ? t('expandSidebar') : t('collapseSidebar')"
-            :aria-expanded="!collapsed"
+            :aria-expanded="!showRail"
             @click="toggleCollapse">
-      <Icon :icon="collapsed ? 'cm:arrow-dock-right' : 'cm:arrow-dock-left'" width="19" height="19"/>
+      <Icon :icon="showRail ? 'cm:arrow-dock-right' : 'cm:arrow-dock-left'" width="19" height="19"/>
     </button>
   </div>
   </div>
@@ -167,9 +170,26 @@ const {t} = useI18n()
 // 桌面端可收起为图标栏，手机端抽屉里始终保持展开
 const {isMobile: isPhone} = useDevice()
 const collapsed = computed(() => uiStore.asideCollapsed && !isPhone.value)
-function toggleCollapse() {
-  uiStore.asideCollapsed = !uiStore.asideCollapsed
+// 收起态下鼠标悬停会临时弹出完整侧栏，移到别处自动收回；收起态下点击切换按钮则固定展开。
+const hoverOpen = ref(false)
+const showRail = computed(() => collapsed.value && !hoverOpen.value)
+function onAsideEnter() {
+  if (collapsed.value && !isPhone.value) hoverOpen.value = true
 }
+function onAsideLeave() {
+  hoverOpen.value = false
+}
+function toggleCollapse() {
+  if (collapsed.value) {
+    hoverOpen.value = false
+    uiStore.asideCollapsed = false
+  } else {
+    uiStore.asideCollapsed = true
+  }
+}
+watch(collapsed, value => {
+  if (!value) hoverOpen.value = false
+})
 const emailStore = useEmailStore()
 const foldersOpen = computed({
   get: () => uiStore.foldersOpen ?? (route.name === 'folder'),
@@ -585,6 +605,13 @@ function openCompose() {
   border-radius: 12px;
   font-weight: 600;
   letter-spacing: 0.4px;
+  overflow: hidden;
+
+  span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   background: linear-gradient(135deg, var(--el-color-primary-light-3), var(--el-color-primary) 45%, var(--el-color-primary-dark-2));
   box-shadow: 0 10px 24px var(--ui-glow-2), inset 0 1px 0 rgba(255, 255, 255, 0.26);
   transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
@@ -667,11 +694,43 @@ function openCompose() {
     radial-gradient(140% 55% at 0% 0%, var(--aside-glow-a), transparent 62%),
     radial-gradient(90% 45% at 100% 100%, var(--aside-glow-b), transparent 60%),
     linear-gradient(180deg, #161a2e 0%, #131728 58%, #0e1120 100%);
-  transition: width 0.18s ease;
+  transition: width 0.24s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.2s ease;
+  will-change: width;
 }
 
 .aside-root.is-collapsed {
   width: 78px;
+}
+
+/* 收起态悬停：浮层方式弹出完整侧栏，不挤压右侧内容 */
+.aside-root.is-hovered {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 120;
+  width: 260px;
+  height: 100%;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42), 4px 0 0 rgba(255, 255, 255, 0.04);
+}
+
+/* 展开时文字淡入，避免宽度过渡期间文字挤压变形 */
+.aside-root:not(.is-collapsed) {
+  .menu-name,
+  .compose-bar span,
+  .title > div {
+    animation: asideLabelIn 0.2s ease both;
+  }
+}
+
+@keyframes asideLabelIn {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 .scroll {

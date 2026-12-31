@@ -3,11 +3,11 @@
     <div class="theme-options" role="radiogroup" :aria-label="t('themeStyle')">
       <label
         v-for="option in themeOptions"
-        :key="option.label"
+        :key="option.key"
         class="theme-card"
-        :class="{ 'is-selected': uiStore.dark === option.dark }"
+        :class="{ 'is-selected': uiStore.themeMode === option.key }"
       >
-        <span class="theme-preview" :class="{ 'preview-dark': option.dark }" aria-hidden="true">
+        <span class="theme-preview" :class="'preview-' + option.key" aria-hidden="true">
           <span class="preview-sidebar"><i/><i/><i/></span>
           <span class="preview-main"><i/><i/><i/></span>
         </span>
@@ -16,9 +16,9 @@
           <input
             type="radio"
             :name="groupName"
-            :value="option.dark"
-            :checked="uiStore.dark === option.dark"
-            @change="changeDark(option.dark)"
+            :value="option.key"
+            :checked="uiStore.themeMode === option.key"
+            @change="selectThemeMode(option.key)"
           >
         </span>
       </label>
@@ -81,20 +81,17 @@
 
       <div class="custom-row">
         <div class="custom-label">{{ t('fontSize') }}</div>
-        <div class="radius-picker" role="radiogroup" :aria-label="t('fontSize')">
-          <button
-            v-for="option in fontOptions"
-            :key="option.key"
-            type="button"
-            class="radius-option"
-            :class="{ 'is-active': normalizedFont === option.value }"
-            role="radio"
-            :aria-checked="normalizedFont === option.value"
-            @click="selectFont(option.value)"
-          >
-            <span class="font-demo" :style="{ fontSize: (12 * option.value) + 'px' }">Aa</span>
-            <span>{{ t(option.label) }}</span>
-          </button>
+        <div class="font-slider">
+          <el-slider
+            :model-value="normalizedFont"
+            :min="FONT_SCALE_MIN"
+            :max="FONT_SCALE_MAX"
+            :step="FONT_SCALE_STEP"
+            show-stops
+            :marks="fontMarks"
+            :show-tooltip="false"
+            @input="selectFont"
+          />
         </div>
       </div>
 
@@ -133,7 +130,9 @@ import {Icon} from '@iconify/vue'
 import {useUiStore} from '@/store/ui.js'
 import {
   ACCENT_PRESETS,
-  FONT_SCALE_OPTIONS,
+  FONT_SCALE_MAX,
+  FONT_SCALE_MIN,
+  FONT_SCALE_STEP,
   normalizeAccent,
   normalizeFontScale,
   normalizeRadius,
@@ -148,8 +147,9 @@ const {t} = useI18n()
 const uiStore = useUiStore()
 const groupName = useId()
 const themeOptions = [
-  {label: 'lightTheme', dark: false},
-  {label: 'darkTheme', dark: true},
+  {key: 'light', label: 'lightTheme'},
+  {key: 'dark', label: 'darkTheme'},
+  {key: 'system', label: 'followSystem'},
 ]
 
 const accentPresets = ACCENT_PRESETS
@@ -158,29 +158,21 @@ const radiusOptions = [
   {key: 'standard', value: RADIUS_OPTIONS[1].value, label: 'radiusStandard'},
   {key: 'soft', value: RADIUS_OPTIONS[2].value, label: 'radiusSoft'},
 ]
-const fontOptions = [
-  {key: 'small', value: FONT_SCALE_OPTIONS[0].value, label: 'fontSmall'},
-  {key: 'standard', value: FONT_SCALE_OPTIONS[1].value, label: 'fontStandard'},
-  {key: 'large', value: FONT_SCALE_OPTIONS[2].value, label: 'fontLarge'},
-  {key: 'xlarge', value: FONT_SCALE_OPTIONS[3].value, label: 'fontXLarge'},
-]
+const fontMarks = computed(() => ({
+  [FONT_SCALE_MIN]: t('fontSmall'),
+  [1]: t('fontStandard'),
+  [FONT_SCALE_MAX]: t('fontLarge'),
+}))
 
 const normalizedAccent = computed(() => normalizeAccent(uiStore.accentColor))
 const normalizedRadius = computed(() => normalizeRadius(uiStore.radius))
 const normalizedFont = computed(() => normalizeFontScale(uiStore.fontScale))
 const isCustomAccent = computed(() => !ACCENT_PRESETS.some(p => p.color === normalizedAccent.value))
 
-function changeDark(nextIsDark) {
-  if (nextIsDark === uiStore.dark) return
-
-  const root = document.documentElement
-  root.classList.toggle('dark', nextIsDark)
-  const isMobile = !window.matchMedia("(pointer: fine) and (hover: hover)").matches
-  document.getElementById('theme-color-meta')?.setAttribute(
-    'content',
-    nextIsDark ? (isMobile ? '#141414' : '#000000') : (isMobile ? '#F1F1F1' : '#F1F1F1')
-  )
-  uiStore.dark = nextIsDark
+function selectThemeMode(mode) {
+  if (uiStore.themeMode === mode) return
+  // 实际深浅色与 class 切换由 main.js 统一监听 themeMode 处理（含跟随系统）
+  uiStore.themeMode = mode
 }
 
 function selectAccent(color) {
@@ -218,15 +210,15 @@ function toggleAsideGlow(value) {
   flex-direction: column;
   gap: 18px;
   width: 100%;
-  max-width: 460px;
+  max-width: 540px;
 }
 
 .theme-options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 180px));
+  grid-template-columns: repeat(3, minmax(0, 168px));
   gap: 16px;
   width: 100%;
-  max-width: 376px;
+  max-width: 540px;
 }
 
 .theme-card {
@@ -305,6 +297,24 @@ function toggleAsideGlow(value) {
       i:first-child {
         background: var(--el-color-primary);
       }
+    }
+  }
+
+  &.preview-system {
+    background: linear-gradient(100deg, #ffffff 0 50%, #202124 50% 100%);
+    border-color: #c9ccd1;
+
+    .preview-sidebar,
+    .preview-main {
+      background: transparent;
+    }
+
+    i {
+      background: #b9bfc9;
+    }
+
+    .preview-sidebar i:first-child {
+      background: var(--el-color-primary);
     }
   }
 }
@@ -490,13 +500,57 @@ function toggleAsideGlow(value) {
 
 }
 
-.font-demo {
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
-  min-width: 22px;
-  font-weight: 700;
-  line-height: 1;
+.font-slider {
+  padding: 6px 8px 26px;
+
+  :deep(.el-slider) {
+    --el-slider-height: 4px;
+    --el-slider-button-size: 16px;
+    --el-slider-runway-bg-color: var(--el-fill-color-darker);
+  }
+
+  :deep(.el-slider__runway) {
+    height: 4px;
+    border-radius: 999px;
+  }
+
+  :deep(.el-slider__bar) {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--el-color-primary);
+  }
+
+  :deep(.el-slider__button) {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--el-color-primary);
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+  }
+
+  :deep(.el-slider__button-wrapper) {
+    top: -17px;
+  }
+
+  :deep(.el-slider__stop) {
+    width: 6px;
+    height: 6px;
+    top: 5px;
+    transform: translateX(-50%);
+    background: var(--el-bg-color);
+    border: 1px solid var(--el-border-color-darker);
+  }
+
+  :deep(.el-slider__marks) {
+    top: 0;
+  }
+
+  :deep(.el-slider__marks-text) {
+    margin-top: 30px;
+    font-size: 13px;
+    color: var(--el-text-color-regular);
+    white-space: nowrap;
+  }
 }
 
 .glow-options {

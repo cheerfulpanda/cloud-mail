@@ -2,7 +2,7 @@
   <el-container class="layout" :class="[isMobile ? 'layout-mobile' : 'layout-pc', { 'has-tab': phone && route.name !== 'content' }]">
     <el-aside
         class="aside"
-        :class="uiStore.asideShow ? 'aside-show' : 'el-aside-hide'">
+        :class="[uiStore.asideShow ? 'aside-show' : 'el-aside-hide', { 'aside-rail': uiStore.asideCollapsed && !phone }]">
       <Aside />
     </el-aside>
     <div
@@ -143,5 +143,22 @@ onMounted(() => {
   backdrop-filter: saturate(180%) blur(14px);
   -webkit-backdrop-filter: saturate(180%) blur(14px);
   border-bottom: 1px solid var(--el-border-color-lighter);
+}
+</style>
+
+<style lang="scss" scoped>
+/* 侧栏收起时 el-aside 固定占用图标栏宽度，悬停浮层弹出时不挤压主区域 */
+.el-aside.aside-rail {
+  width: 78px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.el-aside {
+  overflow: visible;
+}
+
+.aside-show {
+  overflow: visible;
 }
 </style>

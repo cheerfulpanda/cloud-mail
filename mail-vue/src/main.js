@@ -13,12 +13,25 @@ import perm from "@/perm/perm.js";
 const pinia = createPinia().use(piniaPersistedState)
 import i18n from "@/i18n/index.js";
 import {initDevice} from "@/composables/useDevice.js";
-import {applyCustomTheme} from "@/utils/theme.js";
+import {applyCustomTheme, applyThemeMode} from "@/utils/theme.js";
 import {useUiStore} from "@/store/ui.js";
 initDevice()
 const app = createApp(App).use(pinia)
 // 自定义风格在挂载前就生效，避免首屏闪烁。
 const uiStore = useUiStore()
+// 外观模式（浅色/深色/跟随系统）：老版本只有 dark 布尔值，这里做一次兼容迁移。
+if (!['light', 'dark', 'system'].includes(uiStore.themeMode)) {
+  uiStore.themeMode = uiStore.dark ? 'dark' : 'light'
+}
+const syncThemeMode = () => {
+  uiStore.dark = applyThemeMode(uiStore.themeMode)
+}
+syncThemeMode()
+watch(() => uiStore.themeMode, syncThemeMode, {flush: 'sync'})
+const schemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
+schemeQuery.addEventListener?.('change', () => {
+  if (uiStore.themeMode === 'system') syncThemeMode()
+})
 const themeOf = () => ({accent: uiStore.accentColor, radius: uiStore.radius, glow: uiStore.glow, asideGlow: uiStore.asideGlow, fontScale: uiStore.fontScale})
 applyCustomTheme(themeOf())
 watch(() => [uiStore.accentColor, uiStore.radius, uiStore.glow, uiStore.asideGlow, uiStore.fontScale], () => {

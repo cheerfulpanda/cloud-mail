@@ -40,9 +40,24 @@
             </template>
             <template #suffix>
               <div class="address-actions">
-                <button type="button" class="address-toggle" v-if="form.manyType !== 'divide' && !showCc" @click.stop="openCc">CC</button>
-                <button type="button" class="address-toggle" v-if="form.manyType !== 'divide' && !showBcc" @click.stop="openBcc">BCC</button>
-                <Icon icon="fa7-solid:user-plus" width="20" height="20" class="add-contact" @click.stop="openContacts('receive')" />
+                <el-tooltip v-if="form.manyType !== 'divide' && !showCc" :content="$t('cc')" placement="top" :show-after="200" :enterable="false">
+                  <button type="button" class="address-toggle" @click.stop="openCc">{{ $t('cc') }}</button>
+                </el-tooltip>
+                <el-tooltip v-if="form.manyType !== 'divide' && !showBcc" :content="$t('bcc')" placement="top" :show-after="200" :enterable="false">
+                  <button type="button" class="address-toggle" @click.stop="openBcc">{{ $t('bcc') }}</button>
+                </el-tooltip>
+                <el-popover placement="bottom-end" :width="260" trigger="hover" :show-after="120" :hide-after="140" :enterable="true" popper-class="recent-contacts-popper" :disabled="!contacts.length">
+                  <template #reference>
+                    <span class="add-contact-wrap" :title="$t('recentContacts')">
+                      <Icon icon="fa7-solid:user-plus" width="20" height="20" class="add-contact" @click.stop="openContacts('receive')" />
+                    </span>
+                  </template>
+                  <div class="recent-contacts">
+                    <div class="recent-contacts-title">{{ $t('recentContacts') }}</div>
+                    <button v-for="email in recentContactsFor('receive')" :key="email" type="button" class="recent-contact-item" @click="pickRecentContact(email, 'receive')">{{ email }}</button>
+                    <div v-if="recentContactsFor('receive').length === 0" class="recent-contacts-empty">{{ $t('noRecentContacts') }}</div>
+                  </div>
+                </el-popover>
               </div>
             </template>
           </el-input-tag>
@@ -70,7 +85,18 @@
             </template>
             <template #suffix>
               <div class="address-actions">
-                <Icon icon="fa7-solid:user-plus" width="20" height="20" class="add-contact" @click.stop="openContacts('cc')" />
+                <el-popover placement="bottom-end" :width="260" trigger="hover" :show-after="120" :hide-after="140" :enterable="true" popper-class="recent-contacts-popper" :disabled="!contacts.length">
+                  <template #reference>
+                    <span class="add-contact-wrap" :title="$t('recentContacts')">
+                      <Icon icon="fa7-solid:user-plus" width="20" height="20" class="add-contact" @click.stop="openContacts('cc')" />
+                    </span>
+                  </template>
+                  <div class="recent-contacts">
+                    <div class="recent-contacts-title">{{ $t('recentContacts') }}</div>
+                    <button v-for="email in recentContactsFor('cc')" :key="email" type="button" class="recent-contact-item" @click="pickRecentContact(email, 'cc')">{{ email }}</button>
+                    <div v-if="recentContactsFor('cc').length === 0" class="recent-contacts-empty">{{ $t('noRecentContacts') }}</div>
+                  </div>
+                </el-popover>
               </div>
             </template>
           </el-input-tag>
@@ -98,7 +124,18 @@
             </template>
             <template #suffix>
               <div class="address-actions">
-                <Icon icon="fa7-solid:user-plus" width="20" height="20" class="add-contact" @click.stop="openContacts('bcc')" />
+                <el-popover placement="bottom-end" :width="260" trigger="hover" :show-after="120" :hide-after="140" :enterable="true" popper-class="recent-contacts-popper" :disabled="!contacts.length">
+                  <template #reference>
+                    <span class="add-contact-wrap" :title="$t('recentContacts')">
+                      <Icon icon="fa7-solid:user-plus" width="20" height="20" class="add-contact" @click.stop="openContacts('bcc')" />
+                    </span>
+                  </template>
+                  <div class="recent-contacts">
+                    <div class="recent-contacts-title">{{ $t('recentContacts') }}</div>
+                    <button v-for="email in recentContactsFor('bcc')" :key="email" type="button" class="recent-contact-item" @click="pickRecentContact(email, 'bcc')">{{ email }}</button>
+                    <div v-if="recentContactsFor('bcc').length === 0" class="recent-contacts-empty">{{ $t('noRecentContacts') }}</div>
+                  </div>
+                </el-popover>
               </div>
             </template>
           </el-input-tag>
@@ -106,12 +143,16 @@
         <el-input v-model="form.subject" :placeholder="t('subject')" size="large"  @focus="hideEmptyCcBcc" style="padding-bottom: 4px" />
         <tinyEditor :def-value="defValue" ref="editor" @change="change" @focus="focusChange" />
         <div class="button-item">
-          <div class="att-add" @click="chooseFile">
-            <Icon icon="iconamoon:attachment-fill" width="24" height="24"/>
-          </div>
-          <div class="att-clear" @click="clearContent">
-            <Icon icon="icon-park-outline:clear-format" width="24" height="24 "/>
-          </div>
+          <el-tooltip :content="$t('attachment')" placement="top" :show-after="200" :enterable="false">
+            <div class="att-add" @click="chooseFile">
+              <Icon icon="iconamoon:attachment-fill" width="24" height="24"/>
+            </div>
+          </el-tooltip>
+          <el-tooltip :content="$t('clearContent')" placement="top" :show-after="200" :enterable="false">
+            <div class="att-clear" @click="clearContent">
+              <Icon icon="icon-park-outline:clear-format" width="24" height="24 "/>
+            </div>
+          </el-tooltip>
           <div class="att-list">
             <div class="att-item" v-for="(item,index) in form.attachments" :key="index">
               <Icon v-bind="getIconByName(item.filename)"/>
@@ -282,6 +323,18 @@ function targetAddressKey() {
   if (contactTarget.value === 'cc') return 'ccEmail'
   if (contactTarget.value === 'bcc') return 'bccEmail'
   return 'receiveEmail'
+}
+
+function recentContactsFor(target) {
+  const field = suggestFieldMap[target]
+  return (writerStore.sendRecipientRecord || []).filter(item => !form[field].includes(item)).slice(0, 8)
+}
+
+function pickRecentContact(email, target) {
+  const field = suggestFieldMap[target]
+  if (email && !form[field].includes(email)) {
+    form[field].push(email)
+  }
 }
 
 function openContacts(target = 'receive') {
@@ -1023,6 +1076,12 @@ function close() {
   color: var(--regular-text-color)
 }
 
+.add-contact-wrap {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
 .write-select {
   position: absolute;
   width: 300px;
@@ -1034,5 +1093,55 @@ function close() {
 
 .icon {
   cursor: pointer;
+}
+</style>
+
+<style lang="scss">
+/* 最近联系人悬停浮层（teleport 到 body，需全局样式） */
+.recent-contacts-popper.el-popover.el-popper {
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.recent-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.recent-contacts-title {
+  padding: 2px 6px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--el-text-color-secondary);
+}
+
+.recent-contact-item {
+  display: block;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--el-text-color-regular);
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ui-accent-soft, var(--el-color-primary-light-9));
+    color: var(--el-color-primary);
+  }
+}
+
+.recent-contacts-empty {
+  padding: 8px 6px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
 }
 </style>

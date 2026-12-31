@@ -338,3 +338,22 @@ html.dark .el-table {
     --el-table-border-color: rgba(255, 255, 255, 0.07);
     --el-table-row-hover-bg-color: rgba(255, 255, 255, 0.04);
 }
+
+/* 仪表盘（分析页）深色适配：图标底块与升降数字不再用高亮浅底 */
+html.dark .analysis .number .number-item .count-icon {
+    background: color-mix(in srgb, var(--el-color-primary) 18%, transparent);
+    color: color-mix(in srgb, var(--el-color-primary) 55%, #ffffff);
+}
+
+html.dark .analysis .number .number-item,
+html.dark .analysis .picture .picture-item {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .analysis .delete-ratio .normal {
+    color: color-mix(in srgb, var(--el-color-success) 58%, #ffffff);
+}
+
+html.dark .analysis .delete-ratio .deleted {
+    color: color-mix(in srgb, var(--el-color-danger) 58%, #ffffff);
+}

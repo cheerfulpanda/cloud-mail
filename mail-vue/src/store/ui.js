@@ -15,6 +15,8 @@ export const useUiStore = defineStore('ui', {
         previewData: {},
         key: 0,
         dark: false,
+        // 外观模式：light / dark / system（跟随系统）
+        themeMode: '',
         // 自定义风格：主色调、界面圆角、字体缩放与光效
         accentColor: '#1890ff',
         radius: 10,
@@ -42,6 +44,6 @@ export const useUiStore = defineStore('ui', {
         }
     },
     persist: {
-        pick: ['accountShow', 'dark', 'moreOpen', 'foldersOpen', 'accentColor', 'radius', 'fontScale', 'glow', 'asideGlow', 'asideCollapsed'],
+        pick: ['accountShow', 'dark', 'themeMode', 'moreOpen', 'foldersOpen', 'accentColor', 'radius', 'fontScale', 'glow', 'asideGlow', 'asideCollapsed'],
     },
 })

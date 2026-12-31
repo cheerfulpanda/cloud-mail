@@ -21,6 +21,10 @@ export const RADIUS_OPTIONS = [
     {key: 'soft', value: 16}
 ]
 
+export const FONT_SCALE_MIN = 0.9
+export const FONT_SCALE_MAX = 1.3
+export const FONT_SCALE_STEP = 0.1
+
 export const FONT_SCALE_OPTIONS = [
     {key: 'small', value: 0.9},
     {key: 'standard', value: 1},
@@ -99,6 +103,27 @@ export function normalizeFontScale(scale) {
 }
 
 // 光效开关：glow 总开关；asideGlow 单独控制侧边栏背景光。
+// 外观模式：light / dark / system（跟随系统 prefers-color-scheme）
+export const THEME_MODES = ['light', 'dark', 'system']
+
+export function resolveDark(mode) {
+    if (mode === 'system') {
+        return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+    }
+    return mode === 'dark'
+}
+
+export function applyThemeMode(mode) {
+    const dark = resolveDark(mode)
+    document.documentElement.classList.toggle('dark', dark)
+    const isMobile = !window.matchMedia('(pointer: fine) and (hover: hover)').matches
+    document.getElementById('theme-color-meta')?.setAttribute(
+        'content',
+        dark ? (isMobile ? '#141414' : '#000000') : '#F1F1F1'
+    )
+    return dark
+}
+
 export function applyGlow(glow = true, asideGlow = true) {
     const root = document.documentElement
     root.classList.toggle('glow-off', !glow)
