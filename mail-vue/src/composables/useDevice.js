@@ -48,7 +48,7 @@ export function useDevice() {
     if (!initialized) initDevice()
     const isMobile = computed(() => isMobileState.value)
     const isPC = computed(() => !isMobileState.value)
-    const isTouch = readOnly(isTouchState)
+    const isTouch = readonly(isTouchState)
     const device = computed(() => (isMobileState.value ? 'mobile' : 'pc'))
     return {isMobile, isPC, isTouch, device}
 }
