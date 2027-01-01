@@ -43,7 +43,7 @@
           <el-input v-model="form.password" :placeholder="$t('password')" type="password" autocomplete="off" @keyup.enter="submit">
           </el-input>
           <div id="login-turnstile">
-            <div v-if="show === 'login' && verifyShow" class="auth-turnstile">
+            <div v-if="show === 'login' && loginTurnstileRequired" class="auth-turnstile">
               <div ref="loginTurnstileContainer" :key="turnstileContainerKey"></div>
               <span class="turnstile-error" v-if="botJsError">{{ $t('verifyModuleFailed', {action: $t('loginBtn')}) }}</span>
             </div>
@@ -108,7 +108,7 @@
             </div>
           </template>
           <div id="register-turnstile">
-            <div v-if="show === 'register' && verifyShow" class="auth-turnstile">
+            <div v-if="show === 'register' && registerTurnstileRequired" class="auth-turnstile">
               <div ref="registerTurnstileContainer" :key="turnstileContainerKey"></div>
               <span class="turnstile-error" v-if="botJsError">{{ $t('verifyModuleFailed', {action: $t('regBtn')}) }}</span>
             </div>
@@ -350,26 +350,59 @@ onBeforeUnmount(clearCountdown)
 const domainList = settingStore.domainList;
 const registerLoading = ref(false)
 suffix.value = domainList[0]
-const verifyShow = ref(false)
 let verifyToken = ''
 let turnstileId = null
 const botJsError = ref(false)
-let turnstileLoading = false
+const turnstileRendering = ref(false)
 const loginTurnstileContainer = ref(null)
 const registerTurnstileContainer = ref(null)
 const turnstileContainer = computed(() => show.value === 'login' ? loginTurnstileContainer.value : registerTurnstileContainer.value)
 const turnstileContainerKey = ref(0)
+let turnstileScriptPromise = null
+let turnstileSyncScheduled = false
+
+const loginTurnstileRequired = computed(() => {
+  const {loginVerify, loginVerifyOpen} = settingStore.settings
+  return loginVerify === 0 || (loginVerify === 2 && !!loginVerifyOpen)
+})
+
+const registerTurnstileRequired = computed(() => {
+  const {registerVerify, regVerifyOpen} = settingStore.settings
+  return registerVerify === 0 || (registerVerify === 2 && !!regVerifyOpen)
+})
+
+const currentTurnstileRequired = computed(() => show.value === 'login' ? loginTurnstileRequired.value : registerTurnstileRequired.value)
 
 function clearTurnstile() {
   if (turnstileId !== null) window.turnstile?.remove(turnstileId)
   turnstileId = null
-  verifyShow.value = false
   botJsError.value = false
   verifyToken = ''
 }
 
-watch(show, clearTurnstile)
-onBeforeUnmount(clearTurnstile)
+// 等待 index.html 里预加载的 Turnstile SDK 就绪；超时则兜底重新注入显式渲染脚本
+function waitForTurnstileApi(timeout = 6000) {
+  if (window.turnstile?.render) return Promise.resolve(window.turnstile)
+  if (!turnstileScriptPromise) {
+    turnstileScriptPromise = new Promise((resolve, reject) => {
+      const started = Date.now()
+      const timer = setInterval(() => {
+        if (window.turnstile?.render) {
+          clearInterval(timer)
+          resolve(window.turnstile)
+          return
+        }
+        if (Date.now() - started > timeout) {
+          clearInterval(timer)
+          reloadTurnstileScript().then(resolve).catch(reject)
+        }
+      }, 150)
+    }).finally(() => {
+      turnstileScriptPromise = null
+    })
+  }
+  return turnstileScriptPromise
+}
 
 function renderTurnstile(api, container) {
   turnstileId = api.render(container, {
@@ -392,44 +425,51 @@ function renderTurnstile(api, container) {
   })
 }
 
-async function showTurnstile() {
-  if (turnstileLoading) return
-  verifyToken = ''
+// 进入页面 / 切换登录注册 / 需要验证时立即渲染人机验证，不再等点击按钮后才弹出
+async function ensureTurnstile() {
+  if (!currentTurnstileRequired.value || !settingStore.settings.siteKey) return
+  if (turnstileRendering.value || turnstileId !== null) return
+  turnstileRendering.value = true
   botJsError.value = false
-  verifyShow.value = true
-  turnstileLoading = true
-  await nextTick()
-  let container = turnstileContainer.value
   try {
-    if (!container) return
-    if (turnstileId !== null) {
-      window.turnstile.reset(turnstileId)
-    } else {
-      renderTurnstile(window.turnstile, container)
-    }
-  } catch (error) {
-    if (turnstileContainer.value !== container) return
-    turnstileId = null
-    turnstileContainerKey.value++
     await nextTick()
-    container = turnstileContainer.value
-    try {
-      if (!container) return
-      const api = await reloadTurnstileScript()
-      if (turnstileContainer.value === container) renderTurnstile(api, container)
-    } catch (error) {
-      if (turnstileContainer.value === container) botJsError.value = true
-      console.warn('Turnstile recovery failed', error)
-    }
+    const container = turnstileContainer.value
+    if (!container) return
+    const api = await waitForTurnstileApi()
+    if (!currentTurnstileRequired.value || turnstileContainer.value !== container) return
+    if (turnstileId === null) renderTurnstile(api, container)
+  } catch (error) {
+    console.warn('Turnstile load failed', error)
+    if (currentTurnstileRequired.value) botJsError.value = true
   } finally {
-    turnstileLoading = false
+    turnstileRendering.value = false
   }
 }
 
+// 合并同一轮变更里的多次重置请求，避免重复渲染
+function scheduleTurnstileSync() {
+  if (turnstileSyncScheduled) return
+  turnstileSyncScheduled = true
+  nextTick(async () => {
+    turnstileSyncScheduled = false
+    clearTurnstile()
+    if (currentTurnstileRequired.value) await ensureTurnstile()
+  })
+}
+
+watch([currentTurnstileRequired, () => settingStore.settings.siteKey, () => show.value], scheduleTurnstileSync, {immediate: true})
+onBeforeUnmount(clearTurnstile)
+
 function needsTurnstile(mode, open) {
-  if (verifyToken || (mode !== 0 && !(mode === 2 && open))) return false
-  if (!verifyShow.value || botJsError.value) showTurnstile()
-  else if (!turnstileLoading) ElMessage({message: t('botVerifyMsg'), type: 'error', plain: true})
+  const required = mode === 0 || (mode === 2 && !!open)
+  if (!required || verifyToken) return false
+  // 未完成验证时给出提示；组件还没渲染或出错时兜底重试
+  if (botJsError.value) {
+    scheduleTurnstileSync()
+  } else if (!turnstileId && !turnstileRendering.value) {
+    scheduleTurnstileSync()
+  }
+  ElMessage({message: t('botVerifyMsg'), type: 'error', plain: true})
   return true
 }
 
@@ -621,7 +661,7 @@ const submit = () => {
   loginLoading.value = true
   login(email, form.password, token).then(data => saveToken(data.token)).catch(res => {
     if (res.code === 400) settingStore.settings.loginVerifyOpen = true
-    if (show.value === 'login' && (token || res.code === 400)) showTurnstile()
+    if (show.value === 'login' && (token || res.code === 400)) scheduleTurnstileSync()
   }).finally(() => {
     loginLoading.value = false
   })
@@ -796,7 +836,7 @@ function submitRegister() {
     registerLoading.value = false
 
     if (res.code === 400) settingStore.settings.regVerifyOpen = true
-    if (show.value === 'register' && (form.token || res.code === 400)) showTurnstile()
+    if (show.value === 'register' && (form.token || res.code === 400)) scheduleTurnstileSync()
   });
 }
 
