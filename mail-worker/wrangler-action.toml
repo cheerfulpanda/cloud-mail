@@ -52,6 +52,10 @@ admin = "${ADMIN}"
 password = "${PASSWORD}"
 jwt_secret = "${JWT_SECRET}"
 project_link = "${PROJECT_LINK}"
+cheerful_client_id = "${CHEERFUL_CLIENT_ID}"
+cheerful_client_secret = "${CHEERFUL_CLIENT_SECRET}"
+cheerful_forum_url = "${CHEERFUL_FORUM_URL}"
+forum_sso_secret = "${FORUM_SSO_SECRET}"
 
 [build]
 command = "pnpm --prefix ../mail-vue install && pnpm --prefix ../mail-vue run build"

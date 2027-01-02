@@ -139,10 +139,11 @@
         </template>
       </div>
     </div>
-    <el-dialog class="bind-dialog" v-model="showBindForm"  title="注册邮箱" >
+    <el-dialog class="bind-dialog" v-model="showBindForm" :title="isOneClickBind ? $t('oneClickRegTitle') : $t('regEmailTitle')" >
       <div class="bind-container">
-        <el-input :class="!hideLoginDomain ? 'email-input' : ''" v-model="bindForm.email" type="text" :placeholder="$t('emailAccount')" autocomplete="off" @keyup.enter="bind">
-          <template #append v-if="!hideLoginDomain">
+        <div v-if="isOneClickBind" class="bind-tip">{{ $t('oneClickRegTip') }}</div>
+        <el-input :class="(!hideLoginDomain || isOneClickBind) ? 'email-input' : ''" v-model="bindForm.email" type="text" :placeholder="isOneClickBind ? $t('emailPrefix') : $t('emailAccount')" autocomplete="off" @keyup.enter="bind">
+          <template #append v-if="!hideLoginDomain || (isOneClickBind && domainList.length > 0)">
             <div @click.stop="openSelect">
               <el-select
                   ref="mySelect"
@@ -164,12 +165,14 @@
             </div>
           </template>
         </el-input>
-        <el-input v-if="settingStore.settings.regKey === 0" v-model="bindForm.code" :placeholder="$t('regKey')"
-                  type="text" autocomplete="off" @keyup.enter="bind"/>
-        <el-input v-if="settingStore.settings.regKey === 2" v-model="bindForm.code"
-                  :placeholder="$t('regKeyOptional')" type="text" autocomplete="off" @keyup.enter="bind"/>
+        <template v-if="!isOneClickBind">
+          <el-input v-if="settingStore.settings.regKey === 0" v-model="bindForm.code" :placeholder="$t('regKey')"
+                    type="text" autocomplete="off" @keyup.enter="bind"/>
+          <el-input v-if="settingStore.settings.regKey === 2" v-model="bindForm.code"
+                    :placeholder="$t('regKeyOptional')" type="text" autocomplete="off" @keyup.enter="bind"/>
+        </template>
         <el-button class="btn" type="primary" @click="bind" :loading="bindLoading"
-        >绑定
+        >{{ isOneClickBind ? $t('oneClickRegBtn') : $t('bindBtn') }}
         </el-button>
       </div>
     </el-dialog>
@@ -293,6 +296,8 @@ const oauthProviders = computed(() => {
   })
 })
 
+const bindProvider = ref('')
+const isOneClickBind = computed(() => bindProvider.value === 'cheerful')
 const bindForm = reactive({
   email: '',
   oauthUserId: '',
@@ -570,12 +575,17 @@ async function oauthGetUser() {
   loginFns[provider](code, window.location.origin + '/login').then(data => {
 
     bindForm.oauthUserId = data.userInfo.oauthUserId;
+    bindProvider.value = provider;
 
     if (!data.token) {
+      if (provider === 'cheerful') {
+        const guess = String(data.userInfo.username || '').toLowerCase().replace(/[^a-z0-9._-]/g, '').replace(/^[._-]+|[._-]+$/g, '').slice(0, 32)
+        bindForm.email = guess
+      }
       showBindForm.value = true
       oauthLoading.value = false
       ElMessage({
-        message: '请注册绑定一个邮箱',
+        message: provider === 'cheerful' ? '请填写邮箱前缀完成一键注册' : '请注册绑定一个邮箱',
         type: 'warning',
         duration: 4000,
         plain: true,
@@ -593,17 +603,21 @@ function bind() {
 
   if (bindLoading.value) return
 
-  if (!bindForm.email) {
+  let prefix = String(bindForm.email || '').trim()
+  if (isOneClickBind.value) {
+    prefix = prefix.replace(/^@+/, '').replace(/@.*$/, '').toLowerCase()
+  }
+
+  if (!prefix) {
     ElMessage({
-      message: t('emptyEmailMsg'),
+      message: isOneClickBind.value ? t('emptyEmailPrefixMsg') : t('emptyEmailMsg'),
       type: 'error',
       plain: true,
     })
     return
   }
 
-
-  if (getEmailName(bindForm.email).length < settingStore.settings.minEmailPrefix) {
+  if (prefix.length < settingStore.settings.minEmailPrefix) {
     ElMessage({
       message: t('minEmailPrefix', {msg: settingStore.settings.minEmailPrefix}),
       type: 'error',
@@ -612,8 +626,13 @@ function bind() {
     return
   }
 
-  let email = getFullEmail(bindForm.email);
+  let email = isOneClickBind.value
+    ? (domainList.length > 0 ? prefix + suffix.value : prefix)
+    : (hideLoginDomain.value ? prefix : prefix + suffix.value)
 
+  if (isOneClickBind.value) {
+    email = email.toLowerCase()
+  }
 
   if (!isEmail(email)) {
     ElMessage({
@@ -624,7 +643,7 @@ function bind() {
     return
   }
 
-  if (settingStore.settings.regKey === 0) {
+  if (!isOneClickBind.value && settingStore.settings.regKey === 0) {
 
     if (!bindForm.code) {
 
@@ -638,7 +657,7 @@ function bind() {
 
   }
 
-  const form = {email, oauthUserId: bindForm.oauthUserId, code: bindForm.code}
+  const form = {email, oauthUserId: bindForm.oauthUserId, code: isOneClickBind.value ? '' : bindForm.code}
 
   bindLoading.value = true
   oauthBindUser(form).then(data => {
@@ -1008,6 +1027,12 @@ function submitRegister() {
   }
 }
 
+.bind-container .bind-tip {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--el-text-color-secondary);
+  margin-bottom: 12px;
+}
 .bind-container {
   display: grid;
   grid-template-columns: 1fr;

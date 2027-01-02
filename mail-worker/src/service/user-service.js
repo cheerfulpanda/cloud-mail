@@ -34,6 +34,7 @@ const userService = {
 			userId: sql`${user.userId}`.as('profile_id'),
 			email: sql`${user.email}`.as('profile_email'),
 			sendCount: sql`${user.sendCount}`.as('profile_send_count'),
+			passwordSet: user.passwordSet,
 			type: user.type,
 			account,
 			role: {
@@ -72,7 +73,7 @@ const userService = {
 			throw new BizError(t('pwdMinLength'));
 		}
 		const { salt, hash } = await cryptoUtils.hashPassword(password);
-		await orm(c).update(user).set({ password: hash, salt: salt }).where(eq(user.userId, userId)).run();
+		await orm(c).update(user).set({ password: hash, salt: salt, passwordSet: 1 }).where(eq(user.userId, userId)).run();
 
 		// 个人设置改密：会话列表只留当前 uuid，其它设备下线。管理员改别人密码不走这里。
 		if (userContext.getUserId(c) !== userId) {
@@ -86,6 +87,24 @@ const userService = {
 		}
 		authInfo.tokens = sessionToken ? [sessionToken] : [];
 		await cache(c).put(KvConst.AUTH_INFO + userId, JSON.stringify(authInfo), { expirationTtl: constant.TOKEN_EXPIRE });
+	},
+
+	async setPassword(c, params, userId) {
+
+		const password = String(params?.password ?? '');
+		if (password.length < 6) {
+			throw new BizError(t('pwdMinLength'));
+		}
+		if (password.length > 30) {
+			throw new BizError(t('pwdLengthLimit'));
+		}
+
+		const userRow = await orm(c).select().from(user).where(eq(user.userId, userId)).get();
+		if (!userRow) throw new BizError(t('notExistUser'));
+		if (userRow.passwordSet === 1) throw new BizError('登录密码已设置，请使用修改密码');
+
+		const { salt, hash } = await cryptoUtils.hashPassword(password);
+		await orm(c).update(user).set({ password: hash, salt, passwordSet: 1 }).where(eq(user.userId, userId)).run();
 	},
 
 	selectByEmail(c, email) {

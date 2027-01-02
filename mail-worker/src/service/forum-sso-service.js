@@ -41,7 +41,7 @@ function escapeHtml(value) {
 
 async function getSecret(c) {
 	const setting = await settingService.query(c);
-	const secret = String(setting.forumSsoSecret || '');
+	const secret = String(setting.forumSsoSecret || c.env.forum_sso_secret || '');
 	if (!secret) throw new BizError('论坛互联尚未配置', 503);
 	return secret;
 }

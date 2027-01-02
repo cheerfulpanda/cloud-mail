@@ -11,7 +11,7 @@
       <div class="item setting-row">
         <div>{{$t('password')}}</div>
         <div>
-          <el-button type="primary" @click="pwdShow = true">{{$t('changePwdBtn')}}</el-button>
+          <el-button type="primary" @click="pwdShow = true">{{ isSetPwd ? $t('setPwdBtn') : $t('changePwdBtn') }}</el-button>
         </div>
       </div>
     </div>
@@ -60,7 +60,7 @@
         <a href="javascript:;" @click="openDoc('privacy')">{{ $t('platformPolicy') }}</a>
       </div>
     </div>
-    <el-dialog v-model="pwdShow" :title="$t('changePassword')" width="340">
+    <el-dialog v-model="pwdShow" :title="isSetPwd ? $t('setPasswordTitle') : $t('changePassword')" width="340">
       <div class="update-pwd">
         <el-input type="password" :placeholder="$t('newPassword')" v-model="form.password" autocomplete="off" @keyup.enter="submitPwd"/>
         <el-input type="password" :placeholder="$t('confirmPassword')" v-model="form.newPwd" autocomplete="off" @keyup.enter="submitPwd"/>
@@ -92,7 +92,7 @@
 </template>
 <script setup>
 import {computed, reactive, ref, defineOptions} from 'vue'
-import {resetPassword, userDelete} from "@/request/my.js";
+import {resetPassword, setPassword, userDelete} from "@/request/my.js";
 import {useUserStore} from "@/store/user.js";
 import router from "@/router/index.js";
 import {useI18n} from "vue-i18n";
@@ -138,6 +138,7 @@ function changeLang(lang) {
 }
 
 const pwdShow = ref(false)
+const isSetPwd = computed(() => userStore.user && userStore.user.passwordSet === 0)
 const form = reactive({
   password: '',
   newPwd: '',
@@ -194,7 +195,8 @@ function submitPwd() {
   }
 
   setPwdLoading.value = true
-  resetPassword(form.password).then(() => {
+  const req = isSetPwd.value ? setPassword(form.password) : resetPassword(form.password)
+  req.then(() => {
     ElMessage({
       message: t('saveSuccessMsg'),
       type: 'success',
@@ -204,6 +206,7 @@ function submitPwd() {
     setPwdLoading.value = false
     form.password = ''
     form.newPwd = ''
+    if (isSetPwd.value) userStore.refreshUserInfo()
   }).catch(() => {
     setPwdLoading.value = false
   })

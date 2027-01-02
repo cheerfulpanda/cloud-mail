@@ -28,6 +28,10 @@ jobs:
       AI_MODEL: ${{ secrets.AI_MODEL || vars.AI_MODEL || '@cf/meta/llama-3.1-8b-instruct-fast' }}
       EMAIL: ${{ secrets.EMAIL || vars.EMAIL }}
       ANALYSIS_CACHE: ${{ secrets.ANALYSIS_CACHE || vars.ANALYSIS_CACHE || false }}
+      CHEERFUL_CLIENT_ID: ${{ secrets.CHEERFUL_CLIENT_ID || vars.CHEERFUL_CLIENT_ID || 'cheerful-mail' }}
+      CHEERFUL_CLIENT_SECRET: ${{ secrets.CHEERFUL_CLIENT_SECRET || vars.CHEERFUL_CLIENT_SECRET }}
+      CHEERFUL_FORUM_URL: ${{ secrets.CHEERFUL_FORUM_URL || vars.CHEERFUL_FORUM_URL || 'https://myrealm.sryze.cc' }}
+      FORUM_SSO_SECRET: ${{ secrets.FORUM_SSO_SECRET || vars.FORUM_SSO_SECRET }}
 
 
     outputs:
@@ -119,6 +123,10 @@ jobs:
           sed -i "s|\${LINUXDO_CLIENT_ID}|${LINUXDO_CLIENT_ID}|g" "$CONFIG_FILE"
           sed -i "s|\${LINUXDO_CLIENT_SECRET}|${LINUXDO_CLIENT_SECRET}|g" "$CONFIG_FILE"
           sed -i "s|\${LINUXDO_CALLBACK_URL}|${LINUXDO_CALLBACK_URL}|g" "$CONFIG_FILE"
+          sed -i "s|\${CHEERFUL_CLIENT_ID}|${CHEERFUL_CLIENT_ID}|g" "$CONFIG_FILE"
+          sed -i "s|\${CHEERFUL_CLIENT_SECRET}|${CHEERFUL_CLIENT_SECRET}|g" "$CONFIG_FILE"
+          sed -i "s|\${CHEERFUL_FORUM_URL}|${CHEERFUL_FORUM_URL}|g" "$CONFIG_FILE"
+          sed -i "s|\${FORUM_SSO_SECRET}|${FORUM_SSO_SECRET}|g" "$CONFIG_FILE"
           
           echo "✅ Environment setup completed."
 

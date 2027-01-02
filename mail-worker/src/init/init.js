@@ -18,6 +18,16 @@ const dbInit = {
 		await this.v3_7DB(c);
 		await this.v3_7_1DB(c);
 		await this.v3_8DB(c);
+		await this.v3_9DB(c);
+	},
+
+	// 3.9 OAuth 注册用户是否设置过登录密码（0 表示尚未设置）
+	async v3_9DB(c) {
+		try {
+			await c.env.db.prepare(`ALTER TABLE user ADD COLUMN password_set INTEGER NOT NULL DEFAULT 1`).run();
+		} catch (error) {
+			this.handleMigrationError(error);
+		}
 	},
 
 	// 3.8 Cheerful领域 论坛 OAuth 登录与论坛互联配置。

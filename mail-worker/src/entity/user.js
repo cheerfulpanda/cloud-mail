@@ -17,6 +17,7 @@ const user = sqliteTable('user', {
 	sort: text('sort').default(0),
 	sendCount: text('send_count').default(0),
 	regKeyId: integer('reg_key_id').default(0).notNull(),
+	passwordSet: integer('password_set').default(1).notNull(),
 	isDel: integer('is_del').default(0).notNull()
 }, (table) => [
 	uniqueIndex('idx_user_email_unique_nocase').on(sql`${table.email} COLLATE NOCASE`)

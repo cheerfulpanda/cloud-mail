@@ -45,7 +45,7 @@ const loginService = {
 
 	async register(c, params, oauthRow = null) {
 
-		const { email, password, token, code, verifyEmail, emailCode } = params;
+		const { email, password, token, code, verifyEmail, emailCode, skipRegKey } = params;
 
 		let { regKey, register, registerVerify, regEmailVerify, regVerifyCount, minEmailPrefix, emailPrefixFilter } = await settingService.query(c)
 
@@ -89,13 +89,13 @@ const loginService = {
 		let type = null;
 		let regKeyId = 0
 
-		if (regKey === settingConst.regKey.OPEN) {
+		if (!skipRegKey && regKey === settingConst.regKey.OPEN) {
 			const result = await this.handleOpenRegKey(c, regKey, code)
 			type = result?.type
 			regKeyId = result?.regKeyId
 		}
 
-		if (regKey === settingConst.regKey.OPTIONAL) {
+		if (!skipRegKey && regKey === settingConst.regKey.OPTIONAL) {
 			const result = await this.handleOpenOptional(c, regKey, code)
 			type = result?.type
 			regKeyId = result?.regKeyId
@@ -175,7 +175,7 @@ const loginService = {
 		let userId
 
 		try {
-			userId = await userService.createUserAccount(c, { email, regKeyId, password: hash, salt, type: type || defType }, oauthRow);
+			userId = await userService.createUserAccount(c, { email, regKeyId, password: hash, salt, type: type || defType, ...(oauthRow ? { passwordSet: 0 } : {}) }, oauthRow);
 		} catch (error) {
 			if (consumedCode) {
 				await regKeyService.restoreCount(c, consumedCode)

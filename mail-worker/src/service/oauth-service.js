@@ -19,9 +19,18 @@ const oauthService = {
 		if (!oauthRow) throw new BizError(t('authExpired'));
 		if (oauthRow.userId !== 0) throw new BizError('用户已绑定有邮箱');
 
-		const { userId } = await loginService.register(c, { email, password: cryptoUtils.genRandomPwd(), code }, oauthRow);
+		// Cheerful 领域一键注册：无需注册码/邮箱验证码，只需邮箱前缀拼出的邮箱地址
+		const oneClick = oauthRow.platform === 'cheerful';
+		const targetEmail = oneClick ? String(email || '').trim().toLowerCase() : email;
 
-		const jwtToken = await loginService.login(c, { email, password: null }, true);
+		const { userId } = await loginService.register(c, {
+			email: targetEmail,
+			password: cryptoUtils.genRandomPwd(),
+			code,
+			skipRegKey: oneClick
+		}, oauthRow);
+
+		const jwtToken = await loginService.login(c, { email: targetEmail, password: null }, true);
 
 		return { userInfo: { ...oauthRow, userId }, token: jwtToken };
 	},
@@ -178,9 +187,14 @@ const oauthService = {
 		const { code, redirectUri } = params;
 
 		const setting = await settingService.query(c);
-		this.assertEnabled(setting, 'cheerfulSwitch');
-		const forumUrl = String(setting.cheerfulForumUrl || '').replace(/\/+$/, '');
-		if (!forumUrl || !setting.cheerfulClientId || !setting.cheerfulClientSecret) {
+		const forumUrl = String(setting.cheerfulForumUrl || c.env.cheerful_forum_url || '').replace(/\/+$/, '');
+		const clientId = setting.cheerfulClientId || c.env.cheerful_client_id || '';
+		const clientSecret = setting.cheerfulClientSecret || c.env.cheerful_client_secret || '';
+		const enabledByEnv = !setting.cheerfulClientSecret && !!c.env.cheerful_client_secret;
+		if (setting.cheerfulSwitch !== 0 && !enabledByEnv) {
+			throw new BizError(t('oauthDisabled'));
+		}
+		if (!forumUrl || !clientId || !clientSecret) {
 			throw new BizError('Cheerful领域 登录尚未配置完成');
 		}
 
@@ -190,8 +204,8 @@ const oauthService = {
 			body: JSON.stringify({
 				grant_type: 'authorization_code',
 				code,
-				client_id: setting.cheerfulClientId,
-				client_secret: setting.cheerfulClientSecret,
+				client_id: clientId,
+				client_secret: clientSecret,
 				redirect_uri: redirectUri
 			})
 		});

@@ -497,6 +497,14 @@ const en = {
     ssoMissingState: 'Missing authorization parameters, please start again from Cheerful Forum',
     ssoRetry: 'Retry',
     ssoBack: 'Back to mailbox',
+    regEmailTitle: 'Register mailbox',
+    bindBtn: 'Bind',
+    oneClickRegTitle: 'One-click sign up & sign in',
+    oneClickRegTip: 'Sign up with your Cheerful Forum account: just choose an email prefix and a mailbox will be created and signed in automatically, no invite code or email verification needed.',
+    oneClickRegBtn: 'Sign up & sign in',
+    emptyEmailPrefixMsg: 'Email prefix cannot be empty',
+    setPwdBtn: 'Set password',
+    setPasswordTitle: 'Set login password',
 }
 
 export default en

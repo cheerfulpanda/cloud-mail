@@ -300,9 +300,9 @@ const settingService = {
 			githubSwitch: settingRow.githubSwitch,
 			googleClientId: settingRow.googleClientId,
 			googleSwitch: settingRow.googleSwitch,
-			cheerfulClientId: settingRow.cheerfulClientId,
-			cheerfulSwitch: settingRow.cheerfulSwitch,
-			cheerfulForumUrl: settingRow.cheerfulForumUrl,
+			cheerfulClientId: settingRow.cheerfulClientId || c.env.cheerful_client_id || '',
+			cheerfulSwitch: settingRow.cheerfulSwitch === 0 || (!settingRow.cheerfulClientSecret && !!c.env.cheerful_client_secret) ? 0 : 1,
+			cheerfulForumUrl: settingRow.cheerfulForumUrl || c.env.cheerful_forum_url || '',
 			minEmailPrefix: settingRow.minEmailPrefix
 		};
 	},

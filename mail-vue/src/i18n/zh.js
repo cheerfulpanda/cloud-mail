@@ -497,5 +497,13 @@ const zh = {
     ssoMissingState: '缺少授权参数，请返回 Cheerful 领域重新发起登录',
     ssoRetry: '重试',
     ssoBack: '返回邮箱首页',
+    regEmailTitle: '注册邮箱',
+    bindBtn: '绑定',
+    oneClickRegTitle: '一键注册并登录',
+    oneClickRegTip: '使用 Cheerful 领域账号一键注册邮箱：只需填写你想使用的邮箱前缀，系统会自动创建邮箱账号并登录，无需注册码和邮箱验证。',
+    oneClickRegBtn: '一键注册并登录',
+    emptyEmailPrefixMsg: '邮箱前缀不能为空',
+    setPwdBtn: '设置登录密码',
+    setPasswordTitle: '设置登录密码',
 }
 export default zh
