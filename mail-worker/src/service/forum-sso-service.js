@@ -60,9 +60,23 @@ const forumSsoService = {
 		}
 	},
 
-	async createCode(c, userId) {
+	async createCode(c, userId, accountId) {
+		const accounts = await this.listAccounts(c, userId);
+		let chosen = null;
+		if (accountId) {
+			chosen = accounts.find(a => Number(a.accountId) === Number(accountId)) || null;
+			if (!chosen) throw new BizError('该邮箱不属于当前账号', 403);
+		} else {
+			const owner = await orm(c)
+				.select({ email: userTable.email })
+				.from(userTable)
+				.where(eq(userTable.userId, Number(userId)))
+				.get();
+			const mainEmail = String(owner?.email || '').toLowerCase();
+			chosen = accounts.find(a => String(a.email || '').toLowerCase() === mainEmail) || accounts[0] || null;
+		}
 		const secret = await getSecret(c);
-		const payload = { u: Number(userId), e: Math.floor(Date.now() / 1000) + CODE_TTL };
+		const payload = { u: Number(userId), a: chosen ? Number(chosen.accountId) : 0, e: Math.floor(Date.now() / 1000) + CODE_TTL };
 		const body = b64urlFromString(JSON.stringify(payload));
 		const sig = await crypto.subtle.sign('HMAC', await hmacKey(secret), enc.encode(body));
 		return `${body}.${b64url(new Uint8Array(sig))}`;
@@ -85,7 +99,7 @@ const forumSsoService = {
 		if (!payload?.u || !payload?.e || payload.e < Math.floor(Date.now() / 1000)) {
 			throw new BizError('验证码已过期，请返回论坛重试', 400);
 		}
-		return Number(payload.u);
+		return { userId: Number(payload.u), accountId: Number(payload.a || 0) };
 	},
 
 	async listAccounts(c, userId) {
@@ -101,7 +115,7 @@ const forumSsoService = {
 	},
 
 	async exchange(c, params) {
-		const userId = await this.verifyCode(c, params?.code);
+		const { userId, accountId } = await this.verifyCode(c, params?.code);
 		const userRow = await orm(c)
 			.select({ userId: userTable.userId, email: userTable.email, status: userTable.status })
 			.from(userTable)
@@ -111,12 +125,19 @@ const forumSsoService = {
 			throw new BizError('账号不存在或已被禁用', 403);
 		}
 		const accounts = await this.listAccounts(c, userId);
+		const mainEmail = String(userRow.email || '').toLowerCase();
+		// 用户在 /sso 页选择了邮箱账户时，以所选邮箱作为本次登录论坛的身份；未选择则回退主邮箱
+		let chosen = accountId ? accounts.find(a => Number(a.accountId) === accountId) : null;
+		if (!chosen) chosen = accounts.find(a => String(a.email || '').toLowerCase() === mainEmail) || null;
+		const email = String(chosen?.email || userRow.email || '').toLowerCase();
+		const localPart = email.split('@')[0] || email;
 		return {
 			user: {
 				id: userRow.userId,
-				email: userRow.email,
-				username: userRow.email.split('@')[0],
-				name: userRow.email.split('@')[0],
+				email,
+				username: localPart,
+				name: localPart,
+				accountId: chosen ? Number(chosen.accountId) : 0,
 				accounts
 			}
 		};
