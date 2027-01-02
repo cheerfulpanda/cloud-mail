@@ -19,6 +19,34 @@ const dbInit = {
 		await this.v3_7_1DB(c);
 		await this.v3_8DB(c);
 		await this.v3_9DB(c);
+		await this.v3_10DB(c);
+	},
+
+	// 3.10 将 Cheerful领域 / 论坛互联环境变量自动写入设置（后台自动显示已启用）
+	async v3_10DB(c) {
+		try {
+			const env = c.env;
+			const clientId = String(env.cheerful_client_id || '').trim();
+			const clientSecret = String(env.cheerful_client_secret || '').trim();
+			const forumUrl = String(env.cheerful_forum_url || '').trim().replace(/\/+$/, '');
+			const ssoSecret = String(env.forum_sso_secret || '').trim();
+			if (!clientId && !clientSecret && !forumUrl && !ssoSecret) return;
+			const db = env.db;
+			const row = await db.prepare('SELECT cheerful_client_id, cheerful_client_secret, cheerful_switch, cheerful_forum_url, forum_sso_secret FROM setting LIMIT 1').first();
+			if (!row) return;
+			const sets = [];
+			const args = [];
+			if (clientId && !row.cheerful_client_id) { sets.push('cheerful_client_id = ?'); args.push(clientId); }
+			if (clientSecret && !row.cheerful_client_secret) { sets.push('cheerful_client_secret = ?'); args.push(clientSecret); }
+			if (forumUrl && !row.cheerful_forum_url) { sets.push('cheerful_forum_url = ?'); args.push(forumUrl); }
+			if (ssoSecret && !row.forum_sso_secret) { sets.push('forum_sso_secret = ?'); args.push(ssoSecret); }
+			if (clientSecret && !row.cheerful_client_secret && Number(row.cheerful_switch) !== 0) { sets.push('cheerful_switch = 0'); }
+			if (sets.length) {
+				await db.prepare(`UPDATE setting SET ${sets.join(', ')}`).bind(...args).run();
+			}
+		} catch (error) {
+			console.error('v3_10DB migration failed', error?.message || error);
+		}
 	},
 
 	// 3.9 OAuth 注册用户是否设置过登录密码（0 表示尚未设置）

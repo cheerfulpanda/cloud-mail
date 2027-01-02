@@ -86,6 +86,13 @@ const settingService = {
 		setting.regEmailFrom ??= '';
 		setting.regEmailIpLimit = Number(setting.regEmailIpLimit) > 0 ? Math.floor(Number(setting.regEmailIpLimit)) : 20;
 
+		// 环境变量自动配置兜底（D1 未填写时读取 Worker 环境变量，便于后台直接显示与启用）
+		if (c.env) {
+			setting.cheerfulClientId = setting.cheerfulClientId || c.env.cheerful_client_id || '';
+			setting.cheerfulClientSecret = setting.cheerfulClientSecret || c.env.cheerful_client_secret || '';
+			setting.cheerfulForumUrl = setting.cheerfulForumUrl || c.env.cheerful_forum_url || '';
+			setting.forumSsoSecret = setting.forumSsoSecret || c.env.forum_sso_secret || '';
+		}
 		setting.emailPrefixFilter = setting.emailPrefixFilter.split(",").filter(Boolean);
 		setting.autoRefresh = Number(setting.autoRefresh) === 1 ? 1 : 2; // 1 关闭，2 开启
 
