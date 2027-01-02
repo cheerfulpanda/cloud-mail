@@ -213,9 +213,8 @@ export const PRIVACY_POLICY = {
         heading: '二、我们收集的信息',
         paragraphs: [
           '1. 账号信息：注册邮箱地址、邮箱前缀、密码摘要，以及你在第三方登录时授权提供的昵称、头像等资料；',
-          '2. 邮件信息：你通过本服务接收、发送、转发、存储的邮件内容、主题、收发件地址与附件；',
-          '3. 登录与安全信息：登录时间、用于安全风控与频率限制的 IP 地址、人机验证结果；',
-          '4. 使用信息：邮箱账户配置、文件夹、黑名单、转发规则与操作日志。'
+          '2. 登录与安全信息：登录时间、用于安全风控与频率限制的 IP 地址、人机验证结果；',
+          '3. 使用信息：邮箱账户配置、文件夹、黑名单、转发规则与操作日志。'
         ]
       },
       {
@@ -286,9 +285,8 @@ export const PRIVACY_POLICY = {
         heading: '2. Information We Collect',
         paragraphs: [
           '1. Account information: registered email address, email prefix, password digest, and profile details (such as nickname and avatar) you authorize through third-party sign-in;',
-          '2. Mail information: emails, subjects, sender/recipient addresses and attachments you receive, send, forward or store through the Service;',
-          '3. Sign-in and security information: sign-in time, IP address used for security and rate-limiting, and human verification results;',
-          '4. Usage information: mailbox configurations, folders, blacklists, forwarding rules and operation logs.'
+          '2. Sign-in and security information: sign-in time, IP address used for security and rate-limiting, and human verification results;',
+          '3. Usage information: mailbox configurations, folders, blacklists, forwarding rules and operation logs.'
         ]
       },
       {
