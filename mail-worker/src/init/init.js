@@ -17,6 +17,26 @@ const dbInit = {
 		await this.v3_6DB(c);
 		await this.v3_7DB(c);
 		await this.v3_7_1DB(c);
+		await this.v3_8DB(c);
+	},
+
+	// 3.8 Cheerful领域 论坛 OAuth 登录与论坛互联配置。
+	async v3_8DB(c) {
+		try {
+			await c.env.db.batch([
+				c.env.db.prepare(`ALTER TABLE setting ADD COLUMN cheerful_client_id TEXT NOT NULL DEFAULT ''`),
+				c.env.db.prepare(`ALTER TABLE setting ADD COLUMN cheerful_client_secret TEXT NOT NULL DEFAULT ''`),
+				c.env.db.prepare(`ALTER TABLE setting ADD COLUMN cheerful_switch INTEGER NOT NULL DEFAULT 1`),
+				c.env.db.prepare(`ALTER TABLE setting ADD COLUMN cheerful_forum_url TEXT NOT NULL DEFAULT ''`)
+			]);
+		} catch (error) {
+			this.handleMigrationError(error);
+		}
+		try {
+			await c.env.db.prepare(`ALTER TABLE setting ADD COLUMN forum_sso_secret TEXT NOT NULL DEFAULT ''`).run();
+		} catch (error) {
+			this.handleMigrationError(error);
+		}
 	},
 
 	// 注册邮箱验证码：开关、发件邮箱与每 IP 每日申请上限。

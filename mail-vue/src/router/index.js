@@ -91,6 +91,11 @@ const routes = [
         component: () => import('@/views/login/index.vue')
     },
     {
+        path: '/sso',
+        name: 'sso',
+        component: () => import('@/views/sso/index.vue')
+    },
+    {
         path: '/test',
         name: 'test',
         component: () => import('@/views/test/index.vue')
@@ -131,7 +136,7 @@ router.beforeEach((to, from, next) => {
 
     const token = localStorage.getItem('token')
 
-    if (!token && !to.path.startsWith('/login')) {
+    if (!token && !to.path.startsWith('/login') && !to.path.startsWith('/sso')) {
         return next({name: 'login'})
     }
 

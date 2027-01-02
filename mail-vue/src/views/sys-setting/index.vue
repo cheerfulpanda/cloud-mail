@@ -535,11 +535,21 @@
           <el-button type="primary" :loading="settingLoading" @click="saveTurnstileKey">{{ $t('save') }}</el-button>
         </form>
       </el-dialog>
-      <el-dialog v-model="oauthSettingShow" :title="$t('oauthSetting') + ' - ' + oauthForm.label" width="340"
-                 @closed="oauthForm.clientId = ''; oauthForm.clientSecret = ''; oauthForm.switch = 1">
+      <el-dialog v-model="oauthSettingShow" :title="$t('oauthSetting') + ' - ' + oauthForm.label" width="420"
+                 @closed="oauthForm.clientId = ''; oauthForm.clientSecret = ''; oauthForm.switch = 1; oauthForm.forumUrl = ''; oauthForm.ssoSecret = ''">
         <div class="dialog-content">
           <el-input type="text" :placeholder="$t('clientId')" v-model="oauthForm.clientId"/>
           <el-input type="text" style="margin-top: 15px" :placeholder="$t('clientSecret')" v-model="oauthForm.clientSecret"/>
+          <template v-if="oauthForm.key === 'cheerful'">
+            <el-input type="text" style="margin-top: 15px" :placeholder="$t('cheerfulForumUrl') + ' (https://...)'" v-model="oauthForm.forumUrl"/>
+            <el-input type="text" style="margin-top: 15px" :placeholder="$t('forumSsoSecret') + ' (>= 16 chars)'" v-model="oauthForm.ssoSecret"/>
+            <div class="oauth-tip">
+              <div>{{ $t('cheerfulCallbackTip') }}</div>
+              <code>{{ mailCallbackUrl }}</code>
+              <div style="margin-top: 8px">{{ $t('cheerfulAuthorizeTip') }}</div>
+              <code>{{ forumAuthorizeUrl || '-' }}</code>
+            </div>
+          </template>
         </div>
         <template #footer>
           <div class="dialog-footer">
@@ -1030,6 +1040,7 @@ const oauthPlatforms = [
   { key: 'google', label: 'Google', icon: 'devicon:google', iconType: 'iconify' },
   { key: 'github', label: 'GitHub', icon: 'codicon:github-inverted', iconType: 'iconify' },
   { key: 'linuxdo', label: 'LinuxDo', icon: '/image/linuxdo.webp', iconType: 'image' },
+  { key: 'cheerful', label: 'Cheerful领域', icon: 'mdi:forum-outline', iconType: 'iconify' },
 ]
 const oauthSettingShow = ref(false)
 const oauthForm = reactive({
@@ -1038,6 +1049,14 @@ const oauthForm = reactive({
   clientId: '',
   clientSecret: '',
   switch: 1,
+  forumUrl: '',
+  ssoSecret: '',
+})
+const mailCallbackUrl = computed(() => `${window.location.origin}/login`)
+const forumAuthorizeUrl = computed(() => {
+  const base = String(oauthForm.forumUrl || '').trim().replace(/\/+$/, '')
+  if (!base) return ''
+  return `${base}/api/oauth/authorize?client_id=${encodeURIComponent(oauthForm.clientId || '')}&redirect_uri=${encodeURIComponent(mailCallbackUrl.value)}&response_type=code&state=cheerful`
 })
 
 const s3 = reactive({
@@ -1581,6 +1600,8 @@ function openOauthSetting(p) {
   oauthForm.clientId = setting.value[p.key + 'ClientId'] || ''
   oauthForm.clientSecret = setting.value[p.key + 'ClientSecret'] || ''
   oauthForm.switch = setting.value[p.key + 'Switch'] ?? 1
+  oauthForm.forumUrl = setting.value.cheerfulForumUrl || ''
+  oauthForm.ssoSecret = setting.value.forumSsoSecret || ''
   oauthSettingShow.value = true
 }
 
@@ -1589,6 +1610,10 @@ function saveOauth() {
   form[oauthForm.key + 'ClientId'] = oauthForm.clientId
   form[oauthForm.key + 'ClientSecret'] = oauthForm.clientSecret
   form[oauthForm.key + 'Switch'] = oauthForm.switch
+  if (oauthForm.key === 'cheerful') {
+    form.cheerfulForumUrl = oauthForm.forumUrl
+    form.forumSsoSecret = oauthForm.ssoSecret
+  }
   editSetting(form)
 }
 
@@ -1892,6 +1917,24 @@ function editSetting(settingForm, refreshStatus = true) {
     grid-template-columns: 1fr auto;
     justify-items: flex-end;
     font-weight: normal;
+  }
+}
+
+.oauth-tip {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--el-text-color-secondary);
+  word-break: break-all;
+
+  code {
+    display: block;
+    margin-top: 4px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--el-fill-color-light);
+    color: var(--el-text-color-regular);
+    font-size: 11px;
   }
 }
 

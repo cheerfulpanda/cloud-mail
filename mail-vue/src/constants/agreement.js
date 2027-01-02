@@ -192,3 +192,158 @@ export const USER_AGREEMENT = {
     ]
   }
 }
+
+// 隐私政策（平台政策）内容
+export const PRIVACY_POLICY = {
+  version: AGREEMENT_VERSION,
+  updatedAt: {
+    zh: '2027 年 1 月 2 日',
+    en: 'January 2, 2027'
+  },
+  zh: {
+    title: '隐私政策',
+    sections: [
+      {
+        heading: '一、引言',
+        paragraphs: [
+          '本电子邮箱服务（以下简称“本服务”）非常重视你的隐私与个人信息保护。本政策说明你在使用本服务时，我们如何收集、使用、存储和保护你的信息，以及你享有的权利。请你在注册、登录或使用本服务前仔细阅读本政策。'
+        ]
+      },
+      {
+        heading: '二、我们收集的信息',
+        paragraphs: [
+          '1. 账号信息：注册邮箱地址、邮箱前缀、密码摘要，以及你在第三方登录时授权提供的昵称、头像等资料；',
+          '2. 邮件信息：你通过本服务接收、发送、转发、存储的邮件内容、主题、收发件地址与附件；',
+          '3. 登录与安全信息：登录时间、用于安全风控与频率限制的 IP 地址、人机验证结果；',
+          '4. 使用信息：邮箱账户配置、文件夹、黑名单、转发规则与操作日志。'
+        ]
+      },
+      {
+        heading: '三、我们如何使用信息',
+        paragraphs: [
+          '1. 提供邮箱注册、登录、收信、发信、转发与管理等核心功能；',
+          '2. 进行垃圾邮件过滤、安全风控、异常登录识别与频率限制；',
+          '3. 在你主动开启第三方登录或站点互联时，完成账号认证与必要的资料同步；',
+          '4. 向你发送与账号、服务相关的重要通知。'
+        ]
+      },
+      {
+        heading: '四、信息的存储与保护',
+        paragraphs: [
+          '1. 你的信息存储于本服务所使用的云服务基础设施中，我们会采取合理的技术措施保护数据安全；',
+          '2. 密码仅以不可逆加密摘要形式存储，不会以明文保存；',
+          '3. 我们会在实现服务目的所必需的期限内保留你的信息，法律法规另有要求的除外。'
+        ]
+      },
+      {
+        heading: '五、Cookie 与本地存储',
+        paragraphs: [
+          '本服务使用浏览器本地存储保存登录凭证与界面偏好设置。你可以通过浏览器设置清除本地数据，但清除登录凭证后需要重新登录。'
+        ]
+      },
+      {
+        heading: '六、信息的共享与披露',
+        paragraphs: [
+          '我们不会出售你的个人信息。除以下情形外，我们不会向第三方提供你的信息：获得你的明确同意；为完成你主动选择的第三方登录或站点互联而必需的信息交互；为提供邮件收发服务而依赖的基础设施服务商；法律法规规定或有权机关依法要求的情形。'
+        ]
+      },
+      {
+        heading: '七、你的权利',
+        paragraphs: [
+          '你可以随时在「个人设置」中查看、修改你的账号信息，修改密码，或按页面提示注销账号。如需进一步查询、更正或删除你的信息，可通过站内或管理员邮箱联系我们，我们会在核实身份后依法处理。'
+        ]
+      },
+      {
+        heading: '八、未成年人保护',
+        paragraphs: [
+          '本服务面向具备相应民事行为能力的用户。若你未满法定年龄，请在监护人陪同下阅读本政策，并在取得监护人同意后使用本服务。'
+        ]
+      },
+      {
+        heading: '九、政策的更新',
+        paragraphs: [
+          '我们可能会根据服务变化适时更新本政策，更新后的政策将在站内公布并自公布之日起生效。若你在政策更新后继续使用本服务，视为你接受更新后的政策。'
+        ]
+      },
+      {
+        heading: '十、联系我们',
+        paragraphs: [
+          '如你对本政策或个人信息保护有任何疑问、意见或投诉，可通过站内联系管理员，或发送邮件至管理员邮箱。本政策自公布之日起生效。'
+        ]
+      }
+    ]
+  },
+  en: {
+    title: 'Privacy Policy',
+    sections: [
+      {
+        heading: '1. Introduction',
+        paragraphs: [
+          'This email service (the "Service") takes your privacy and personal information seriously. This Policy explains how we collect, use, store and protect your information when you use the Service, and the rights you have. Please read it carefully before registering, signing in or using the Service.'
+        ]
+      },
+      {
+        heading: '2. Information We Collect',
+        paragraphs: [
+          '1. Account information: registered email address, email prefix, password digest, and profile details (such as nickname and avatar) you authorize through third-party sign-in;',
+          '2. Mail information: emails, subjects, sender/recipient addresses and attachments you receive, send, forward or store through the Service;',
+          '3. Sign-in and security information: sign-in time, IP address used for security and rate-limiting, and human verification results;',
+          '4. Usage information: mailbox configurations, folders, blacklists, forwarding rules and operation logs.'
+        ]
+      },
+      {
+        heading: '3. How We Use Information',
+        paragraphs: [
+          '1. To provide core features such as registration, sign-in, receiving, sending, forwarding and managing emails;',
+          '2. To perform spam filtering, security risk control, abnormal sign-in detection and rate limiting;',
+          '3. To complete authentication and necessary profile synchronization when you choose third-party sign-in or site linking;',
+          '4. To send you important notices related to your account and the Service.'
+        ]
+      },
+      {
+        heading: '4. Storage and Protection',
+        paragraphs: [
+          '1. Your information is stored on the cloud infrastructure used by the Service, and we take reasonable technical measures to protect data security;',
+          '2. Passwords are stored only as irreversible encrypted digests and are never kept in plain text;',
+          '3. We retain your information only for as long as necessary to fulfill the purposes of the Service, unless otherwise required by law.'
+        ]
+      },
+      {
+        heading: '5. Cookies and Local Storage',
+        paragraphs: [
+          'The Service uses browser local storage to keep your sign-in credentials and interface preferences. You may clear local data through your browser settings, but you will need to sign in again after clearing credentials.'
+        ]
+      },
+      {
+        heading: '6. Sharing and Disclosure',
+        paragraphs: [
+          'We do not sell your personal information. We will not provide your information to third parties except: with your explicit consent; where necessary to complete third-party sign-in or site linking you have chosen; to infrastructure providers relied upon to deliver email services; or as required by laws and regulations or competent authorities.'
+        ]
+      },
+      {
+        heading: '7. Your Rights',
+        paragraphs: [
+          'You can view and update your account information, change your password, or delete your account as instructed on the page. For further access, correction or deletion requests, contact us through the site or the administrator email, and we will handle them in accordance with the law after verifying your identity.'
+        ]
+      },
+      {
+        heading: '8. Protection of Minors',
+        paragraphs: [
+          'The Service is intended for users with the corresponding legal capacity. If you are under the legal age, please read this Policy with your guardian and use the Service only with your guardian\'s consent.'
+        ]
+      },
+      {
+        heading: '9. Policy Updates',
+        paragraphs: [
+          'We may update this Policy as the Service changes. The updated Policy will be published on the site and take effect upon publication. Continued use of the Service after an update means you accept the updated Policy.'
+        ]
+      },
+      {
+        heading: '10. Contact Us',
+        paragraphs: [
+          'If you have any questions, comments or complaints about this Policy or personal information protection, contact the administrator through the site or by email. This Policy takes effect upon publication.'
+        ]
+      }
+    ]
+  }
+}

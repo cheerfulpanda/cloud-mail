@@ -73,6 +73,11 @@ export const setting = sqliteTable('setting', {
 	webhookSecret: text('webhook_secret').default('').notNull(),
 	regEmailVerify: integer('reg_email_verify').default(1).notNull(),
 	regEmailFrom: text('reg_email_from').default('').notNull(),
-	regEmailIpLimit: integer('reg_email_ip_limit').default(20).notNull()
+	regEmailIpLimit: integer('reg_email_ip_limit').default(20).notNull(),
+	cheerfulClientId: text('cheerful_client_id').default('').notNull(),
+	cheerfulClientSecret: text('cheerful_client_secret').default('').notNull(),
+	cheerfulSwitch: integer('cheerful_switch').default(1).notNull(),
+	cheerfulForumUrl: text('cheerful_forum_url').default('').notNull(),
+	forumSsoSecret: text('forum_sso_secret').default('').notNull()
 });
 export default setting

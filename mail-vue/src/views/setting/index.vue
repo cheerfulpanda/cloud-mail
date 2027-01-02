@@ -52,6 +52,14 @@
         <el-button type="primary" @click="deleteConfirm">{{$t('deleteUserBtn')}}</el-button>
       </div>
     </div>
+    <div class="settings-footer">
+      <div class="copyright">© {{ year }} {{ siteTitle }} · {{ $t('copyrightText') }}</div>
+      <div class="footer-links">
+        <a href="javascript:;" @click="openDoc('user')">{{ $t('userAgreement') }}</a>
+        <span class="dot">·</span>
+        <a href="javascript:;" @click="openDoc('privacy')">{{ $t('platformPolicy') }}</a>
+      </div>
+    </div>
     <el-dialog v-model="pwdShow" :title="$t('changePassword')" width="340">
       <div class="update-pwd">
         <el-input type="password" :placeholder="$t('newPassword')" v-model="form.password" autocomplete="off" @keyup.enter="submitPwd"/>
@@ -59,26 +67,60 @@
         <el-button type="primary" :loading="setPwdLoading" @click="submitPwd">{{$t('save')}}</el-button>
       </div>
     </el-dialog>
+    <el-dialog v-model="showDoc" class="agreement-dialog" width="min(680px, 92vw)" top="7vh" append-to-body>
+      <template #header>
+        <div class="agreement-head">
+          <span class="agreement-title">{{ doc.title }}</span>
+          <span class="agreement-meta">{{ docMeta }}</span>
+        </div>
+      </template>
+      <div class="agreement-body">
+        <div v-for="(sec, i) in doc.sections" :key="i" class="agreement-section">
+          <div class="agreement-heading">{{ sec.heading }}</div>
+          <p v-for="(para, j) in sec.paragraphs" :key="j" class="agreement-para">{{ para }}</p>
+        </div>
+      </div>
+      <template #footer>
+        <div class="agreement-footer">
+          <el-button type="primary" @click="showDoc = false">{{ $t('confirm') }}</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
     </el-scrollbar>
   </div>
 </template>
 <script setup>
-import {reactive, ref, defineOptions} from 'vue'
+import {computed, reactive, ref, defineOptions} from 'vue'
 import {resetPassword, userDelete} from "@/request/my.js";
 import {useUserStore} from "@/store/user.js";
 import router from "@/router/index.js";
 import {useI18n} from "vue-i18n";
+import {USER_AGREEMENT, PRIVACY_POLICY} from "@/constants/agreement.js";
 import {useSettingStore} from "@/store/setting.js";
 import {useUiStore} from "@/store/ui.js";
 import ThemeSelector from "@/components/theme-selector/index.vue";
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const settingStore = useSettingStore()
 const uiStore = useUiStore()
 const userStore = useUserStore();
 const setPwdLoading = ref(false)
 const langSelect = ref(settingStore.lang)
+const showDoc = ref(false)
+const docType = ref('user')
+const year = new Date().getFullYear()
+const siteTitle = computed(() => settingStore.settings.title || 'Cheerful Mail')
+const docSource = computed(() => docType.value === 'privacy' ? PRIVACY_POLICY : USER_AGREEMENT)
+const doc = computed(() => docSource.value[locale.value === 'en' ? 'en' : 'zh'])
+const docMeta = computed(() => locale.value === 'en'
+  ? `Version ${docSource.value.version} · Updated: ${docSource.value.updatedAt.en}`
+  : `版本 ${docSource.value.version} · 更新日期：${docSource.value.updatedAt.zh}`)
+
+function openDoc(type) {
+  docType.value = type
+  showDoc.value = true
+}
 
 defineOptions({
   name: 'setting'
@@ -249,6 +291,103 @@ function submitPwd() {
     display: flex;
     flex-direction: column;
     gap: 20px;
+  }
+
+  .settings-footer {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--el-border-color-lighter);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+
+      a {
+        color: var(--el-color-primary);
+        text-decoration: none;
+      }
+
+      .dot {
+        opacity: 0.6;
+      }
+    }
+  }
+}
+</style>
+
+<style lang="scss">
+.agreement-dialog {
+  border-radius: var(--ui-radius-lg);
+  max-height: 86vh;
+
+  .el-dialog__header {
+    padding: 16px 20px 8px;
+  }
+
+  .el-dialog__body {
+    padding: 4px 20px 8px;
+  }
+
+  .el-dialog__footer {
+    padding: 8px 20px 16px;
+  }
+
+  .agreement-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+  }
+
+  .agreement-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--el-text-color-primary);
+  }
+
+  .agreement-meta {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
+
+  .agreement-body {
+    max-height: 56vh;
+    overflow-y: auto;
+    padding-right: 8px;
+    text-align: left;
+    color: var(--el-text-color-regular);
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .agreement-section {
+    margin-bottom: 14px;
+  }
+
+  .agreement-heading {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    margin-bottom: 4px;
+  }
+
+  .agreement-para {
+    margin: 0 0 4px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .agreement-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
   }
 }
 </style>

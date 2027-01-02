@@ -190,6 +190,18 @@ const settingService = {
 				: 20;
 		}
 
+		if (params.cheerfulForumUrl !== undefined) {
+			let forumUrl = String(params.cheerfulForumUrl || '').trim().replace(/\/+$/, '');
+			if (forumUrl && !/^https?:\/\/[^\s]+$/i.test(forumUrl)) {
+				throw new BizError('论坛地址格式有误（需以 http:// 或 https:// 开头）');
+			}
+			params.cheerfulForumUrl = forumUrl;
+		}
+
+		if (params.forumSsoSecret !== undefined) {
+			params.forumSsoSecret = String(params.forumSsoSecret || '').trim();
+		}
+
 		await orm(c).update(setting).set({ ...params }).returning().get();
 		await this.refresh(c);
 	},
@@ -288,6 +300,9 @@ const settingService = {
 			githubSwitch: settingRow.githubSwitch,
 			googleClientId: settingRow.googleClientId,
 			googleSwitch: settingRow.googleSwitch,
+			cheerfulClientId: settingRow.cheerfulClientId,
+			cheerfulSwitch: settingRow.cheerfulSwitch,
+			cheerfulForumUrl: settingRow.cheerfulForumUrl,
 			minEmailPrefix: settingRow.minEmailPrefix
 		};
 	},

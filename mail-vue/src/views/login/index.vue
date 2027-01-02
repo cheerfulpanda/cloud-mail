@@ -50,7 +50,7 @@
           </div>
           <div class="agreement-check">
             <el-checkbox v-model="agreedLogin">
-              <span class="agreement-text">{{ $t('agreePrefix') }}<a class="agreement-link" href="javascript:;" @click.stop.prevent="openAgreement('login')">{{ $t('userAgreement') }}</a></span>
+              <span class="agreement-text">{{ $t('agreePrefix') }}<a class="agreement-link" href="javascript:;" @click.stop.prevent="openAgreement('login')">{{ $t('userAgreement') }}</a>{{ $t('and') }}<a class="agreement-link" href="javascript:;" @click.stop.prevent="openPolicy('login')">{{ $t('privacyPolicy') }}</a></span>
             </el-checkbox>
           </div>
           <el-button class="btn" type="primary" @click="submit" :loading="loginLoading"
@@ -106,6 +106,10 @@
                 {{ countdown > 0 ? $t('resendCodeCountdown', { s: countdown }) : $t('sendVerifyCode') }}
               </el-button>
             </div>
+            <div class="verify-agree">
+              {{ $t('verifyAgreePrefix') }}
+              <a class="agreement-link" href="javascript:;" @click.prevent.stop="openAgreement('register')">{{ $t('userAgreement') }}</a>{{ $t('and') }}<a class="agreement-link" href="javascript:;" @click.prevent.stop="openPolicy('register')">{{ $t('privacyPolicy') }}</a>
+            </div>
           </template>
           <div id="register-turnstile">
             <div v-if="show === 'register' && registerTurnstileRequired" class="auth-turnstile">
@@ -115,7 +119,7 @@
           </div>
           <div class="agreement-check">
             <el-checkbox v-model="agreedRegister">
-              <span class="agreement-text">{{ $t('agreePrefix') }}<a class="agreement-link" href="javascript:;" @click.stop.prevent="openAgreement('register')">{{ $t('userAgreement') }}</a></span>
+              <span class="agreement-text">{{ $t('agreePrefix') }}<a class="agreement-link" href="javascript:;" @click.stop.prevent="openAgreement('register')">{{ $t('userAgreement') }}</a>{{ $t('and') }}<a class="agreement-link" href="javascript:;" @click.stop.prevent="openPolicy('register')">{{ $t('privacyPolicy') }}</a></span>
             </el-checkbox>
           </div>
           <el-button class="btn" style="margin: 0" type="primary" @click="submitRegister" :loading="registerLoading"
@@ -184,8 +188,8 @@
       </div>
       <template #footer>
         <div class="agreement-footer">
-          <el-button @click="showAgreement = false">{{ $t('cancel') }}</el-button>
-          <el-button type="primary" @click="agreeFromDialog">{{ $t('agreeAndClose') }}</el-button>
+          <el-button v-if="agreementDoc === 'user'" @click="showAgreement = false">{{ $t('cancel') }}</el-button>
+          <el-button type="primary" @click="onAgreementPrimary">{{ agreementDoc === 'privacy' ? $t('confirm') : $t('agreeAndClose') }}</el-button>
         </div>
       </template>
     </el-dialog>
@@ -198,7 +202,7 @@ import {useRoute} from "vue-router";
 import {computed, nextTick, onBeforeUnmount, reactive, ref, watch} from "vue";
 import {login} from "@/request/login.js";
 import {register, sendRegisterEmailCode} from "@/request/login.js";
-import {USER_AGREEMENT} from "@/constants/agreement.js";
+import {USER_AGREEMENT, PRIVACY_POLICY} from "@/constants/agreement.js";
 import {websiteConfig} from "@/request/setting.js";
 import {isEmail} from "@/utils/verify-utils.js";
 import {useSettingStore} from "@/store/setting.js";
@@ -207,7 +211,7 @@ import {Icon} from "@iconify/vue";
 import {cvtR2Url} from "@/utils/convert.js";
 import {initUser} from '@/init/init.js'
 import {useI18n} from "vue-i18n";
-import {oauthBindUser, oauthLinuxDoLogin, oauthGithubLogin, oauthGoogleLogin} from "@/request/ouath.js";
+import {oauthBindUser, oauthLinuxDoLogin, oauthGithubLogin, oauthGoogleLogin, oauthCheerfulLogin} from "@/request/ouath.js";
 import {reloadTurnstileScript} from "@/utils/turnstile-script.js";
 import loading from "@/components/loading/index.vue";
 
@@ -215,16 +219,33 @@ const {t, locale} = useI18n();
 const logoUrl = computed(() => `${import.meta.env.BASE_URL}${uiStore.dark ? 'logo-dark.png' : 'logo.png'}`)
 const showAgreement = ref(false)
 const agreementTarget = ref('login')
+const agreementDoc = ref('user')
 const agreedLogin = ref(false)
 const agreedRegister = ref(false)
-const agreement = computed(() => USER_AGREEMENT[locale.value === 'zh' ? 'zh' : 'en'])
+const agreementSource = computed(() => agreementDoc.value === 'privacy' ? PRIVACY_POLICY : USER_AGREEMENT)
+const agreement = computed(() => agreementSource.value[locale.value === 'zh' ? 'zh' : 'en'])
 const agreementVersionText = computed(() => locale.value === 'zh'
-    ? `版本 ${USER_AGREEMENT.version} · 更新日期：${USER_AGREEMENT.updatedAt.zh}`
-    : `Version ${USER_AGREEMENT.version} · Updated: ${USER_AGREEMENT.updatedAt.en}`)
+    ? `版本 ${agreementSource.value.version} · 更新日期：${agreementSource.value.updatedAt.zh}`
+    : `Version ${agreementSource.value.version} · Updated: ${agreementSource.value.updatedAt.en}`)
 
 function openAgreement(target) {
   agreementTarget.value = target
+  agreementDoc.value = 'user'
   showAgreement.value = true
+}
+
+function openPolicy(target) {
+  agreementTarget.value = target
+  agreementDoc.value = 'privacy'
+  showAgreement.value = true
+}
+
+function onAgreementPrimary() {
+  if (agreementDoc.value === 'privacy') {
+    showAgreement.value = false
+    return
+  }
+  agreeFromDialog()
 }
 
 function agreeFromDialog() {
@@ -249,7 +270,7 @@ const oauthLoading = ref(false);
 const showBindForm = ref(false);
 const show = ref('login')
 
-const oauthKeys = ['linuxdo', 'github', 'google']
+const oauthKeys = ['linuxdo', 'github', 'google', 'cheerful']
 
 const oauthProvider = computed(() => {
   const fromState = route.query.state
@@ -263,8 +284,13 @@ const oauthProviders = computed(() => {
     { key: 'google', label: 'Google', icon: 'devicon:google', iconType: 'iconify' },
     { key: 'github', label: 'GitHub', icon: 'codicon:github-inverted', iconType: 'iconify' },
     { key: 'linuxdo', label: 'LinuxDo', icon: '/image/linuxdo.webp', iconType: 'image' },
+    { key: 'cheerful', label: 'Cheerful领域', icon: 'mdi:forum-outline', iconType: 'iconify' },
   ]
-  return allProviders.filter(p => settingStore.settings[p.key + 'Switch'] === 0)
+  return allProviders.filter(p => {
+    if (settingStore.settings[p.key + 'Switch'] !== 0) return false
+    if (p.key === 'cheerful') return !!settingStore.settings.cheerfulClientId && !!settingStore.settings.cheerfulForumUrl
+    return true
+  })
 })
 
 const bindForm = reactive({
@@ -511,7 +537,9 @@ function oauthLogin(provider) {
   const clientId = settingStore.settings[provider + 'ClientId']
   const redirectUri = encodeURIComponent(window.location.origin + '/login')
   sessionStorage.setItem('oauthProvider', provider)
+  const forumUrl = String(settingStore.settings.cheerfulForumUrl || '').replace(/\/+$/, '')
   const authorizeUrls = {
+    cheerful: forumUrl ? `${forumUrl}/api/oauth/authorize?client_id=${encodeURIComponent(clientId || '')}&redirect_uri=${redirectUri}&response_type=code&state=cheerful` : '',
     linuxdo: `https://connect.linux.do/oauth2/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=openid+profile+email&state=${provider}`,
     github: `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=user:email&state=${provider}`,
     google: `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=openid+profile+email&state=${provider}`,
@@ -523,6 +551,7 @@ const loginFns = {
   linuxdo: oauthLinuxDoLogin,
   github: oauthGithubLogin,
   google: oauthGoogleLogin,
+  cheerful: oauthCheerfulLogin,
 }
 
 oauthGetUser();
@@ -671,7 +700,12 @@ async function saveToken(token) {
   localStorage.setItem('token', token)
   refreshWebsiteConfig()
   await initUser()
-  await router.replace({name: 'layout'})
+  const ssoState = route.query.sso_state
+  if (ssoState) {
+    await router.replace({path: '/sso', query: {state: String(ssoState)}})
+  } else {
+    await router.replace({name: 'layout'})
+  }
   uiStore.showNotice()
   oauthLoading.value = false;
   bindLoading.value = false;
@@ -1232,6 +1266,13 @@ function submitRegister() {
   color: var(--el-color-primary);
   cursor: pointer;
   text-decoration: none;
+}
+
+.verify-agree {
+  margin: -8px 0 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--form-desc-color);
 }
 </style>
 

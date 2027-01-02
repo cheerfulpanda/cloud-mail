@@ -173,6 +173,55 @@ const oauthService = {
 		return await this.saveAndLogin(c, userInfo);
 	},
 
+	async cheerfulLogin(c, params) {
+
+		const { code, redirectUri } = params;
+
+		const setting = await settingService.query(c);
+		this.assertEnabled(setting, 'cheerfulSwitch');
+		const forumUrl = String(setting.cheerfulForumUrl || '').replace(/\/+$/, '');
+		if (!forumUrl || !setting.cheerfulClientId || !setting.cheerfulClientSecret) {
+			throw new BizError('Cheerful领域 登录尚未配置完成');
+		}
+
+		const tokenRes = await fetch(`${forumUrl}/api/oauth/token`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				grant_type: 'authorization_code',
+				code,
+				client_id: setting.cheerfulClientId,
+				client_secret: setting.cheerfulClientSecret,
+				redirect_uri: redirectUri
+			})
+		});
+
+		const token = await tokenRes.json().catch(() => null);
+		if (!tokenRes.ok || !token || !token.access_token) {
+			throw new BizError(token?.error_description || token?.error || 'Cheerful领域 授权失败，请重试');
+		}
+
+		const infoRes = await fetch(`${forumUrl}/api/oauth/userinfo`, {
+			headers: { Authorization: 'Bearer ' + token.access_token }
+		});
+		if (!infoRes.ok) {
+			throw new BizError('获取 Cheerful领域 用户信息失败');
+		}
+		const info = await infoRes.json();
+
+		const userInfo = {
+			oauthUserId: 'cheerful:' + String(info.sub ?? info.id ?? ''),
+			username: info.username || info.name || '',
+			name: info.name || info.display_name || info.username || '',
+			avatar: info.avatar || '',
+			platform: 'cheerful'
+		};
+		if (!userInfo.oauthUserId || userInfo.oauthUserId === 'cheerful:') {
+			throw new BizError('Cheerful领域 用户信息异常');
+		}
+		return await this.saveAndLogin(c, userInfo);
+	},
+
 	async saveAndLogin(c, userInfo) {
 
 		const oauthRow = await this.saveUser(c, userInfo);

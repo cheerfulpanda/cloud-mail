@@ -32,6 +32,17 @@
       @reset="returnToList('all-email')"
     />
     <div class="toolbar">
+      <a
+        v-if="forumUrl"
+        class="icon-item forum-entry"
+        :href="forumUrl"
+        target="_blank"
+        rel="noopener"
+        :title="$t('forumEntry')"
+        :aria-label="$t('forumEntry')"
+      >
+        <Icon icon="mdi:forum-outline" width="22" height="22"/>
+      </a>
       <el-dropdown
         ref="userDropdownRef"
         trigger="click"
@@ -117,6 +128,7 @@ import {useSendStore} from '@/store/send.js'
 const {t} = useI18n();
 const route = useRoute();
 const settingStore = useSettingStore();
+const forumUrl = computed(() => String(settingStore.settings.cheerfulForumUrl || 'https://myrealm.sryze.cc').replace(/\/+$/, ''))
 const userStore = useUserStore();
 const uiStore = useUiStore();
 const emailStore = useEmailStore()
@@ -568,6 +580,11 @@ onBeforeUnmount(() => {
 
   .icon-item:hover {
     background: var(--base-fill);
+  }
+
+  .forum-entry {
+    color: var(--el-text-color-primary);
+    text-decoration: none;
   }
 
   .avatar {
